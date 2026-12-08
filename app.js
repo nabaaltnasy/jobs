@@ -49,7 +49,7 @@ let stopMessages = null;
 let isRegistering = false;
 
 // ضع UID حساب المدير الوحيد من Firebase Authentication هنا
-const ADMIN_UID = "GBUAwpvXvHd9b8KsDtsFEYBdPSg1";
+const ADMIN_UID = "kZVS7ZAD5bQwjr8nsjVZkoOw6li2";
 
 function isAdminUser() {
     return !!currentUser &&
