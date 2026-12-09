@@ -1,106 +1,230 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jobs Portal PRO | منصة التوظيف</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2457d6">
+  <title>منصة فرص العمل الدولية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="authView" class="auth-shell">
-    <section class="auth-brand">
-      <div class="brand-mark">JP</div>
-      <h1>Jobs Portal <span>PRO</span></h1>
-      <p>منصتك للوصول إلى فرصتك المهنية القادمة.</p>
-      <div class="brand-points"><span>✓ تقديم سهل وآمن</span><span>✓ متابعة حالة الطلب</span><span>✓ تواصل مباشر مع الإدارة</span></div>
-    </section>
-    <section class="auth-card">
-      <div class="tabs"><button class="tab active" data-tab="login">تسجيل الدخول</button><button class="tab" data-tab="register">حساب جديد</button></div>
-      <form id="loginForm" class="auth-form">
-        <h2>مرحباً بعودتك</h2><p class="muted">سجل الدخول لمتابعة طلباتك.</p>
-        <label>البريد الإلكتروني<input id="loginEmail" type="email" required autocomplete="email"></label>
-        <label>كلمة المرور<input id="loginPassword" type="password" required autocomplete="current-password"></label>
-        <button class="btn primary full">تسجيل الدخول</button>
-      </form>
-      <form id="registerForm" class="auth-form hidden">
-        <h2>إنشاء حساب جديد</h2><p class="muted">أدخل بياناتك للبدء في التقديم.</p>
-        <label>الاسم الكامل<input id="regName" required maxlength="100"></label>
-        <label>البريد الإلكتروني<input id="regEmail" type="email" required autocomplete="email"></label>
-        <label>رقم الهاتف<input id="regPhone" type="tel" required></label>
-        <label>كلمة المرور<input id="regPassword" type="password" minlength="6" required autocomplete="new-password"></label>
-        <button class="btn primary full">إنشاء الحساب</button>
-      </form>
-      <p id="authMessage" class="message" aria-live="polite"></p>
-    </section>
-  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
 
-  <div id="appView" class="app hidden">
+  <section id="authView" class="auth-shell">
+    <div class="auth-brand">
+      <div class="brand-mark" style="display:none;"></div>
+      <p class="eyebrow">بوابتك إلى الفرص العالمية</p>
+      <h1>منصة <span> طلاب جامعة كردفان</span></h1>
+      <p>ابحث عن الوظائف المناسبة لمؤهلاتك في دول مختلفة، وقدّم طلبك وتابع حالته إلكترونياً.</p>
+      <div class="brand-points">
+        <div>✓ وظائف ودول متعددة في مكان واحد</div>
+        <div>✓ تفاصيل واضحة للراتب وشروط التقديم</div>
+        <div>✓ متابعة حالة الطلب واستلام إشعارات القرار</div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="tabs">
+        <button class="tab active" data-auth-tab="login">تسجيل الدخول</button>
+        <button class="tab" data-auth-tab="register">حساب جديد</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <h2>مرحباً بعودتك</h2>
+        <p class="muted">أدخل بياناتك للوصول إلى حسابك.</p>
+        <label>البريد الإلكتروني<input id="loginEmail" type="email" autocomplete="email" required></label>
+        <label>كلمة المرور<input id="loginPassword" type="password" autocomplete="current-password" required minlength="6"></label>
+        <button class="btn primary full" type="submit">دخول</button>
+        <button class="text-btn full" id="forgotPassword" type="button" style="background:none; border:none;">نسيت كلمة المرور؟</button>
+        <p id="loginMessage" class="message"></p>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <h2>إنشاء حساب جديد</h2>
+        <p class="muted">أنشئ حساباً لتتمكن من التقديم ومتابعة طلباتك.</p>
+        <label>الاسم الكامل<input id="registerName" type="text" autocomplete="name" required maxlength="100"></label>
+        <label>رقم الهاتف<input id="registerPhone" type="tel" autocomplete="tel" required maxlength="30"></label>
+        <label>البريد الإلكتروني<input id="registerEmail" type="email" autocomplete="email" required></label>
+        <label>كلمة المرور<input id="registerPassword" type="password" autocomplete="new-password" required minlength="6"></label>
+        <button class="btn primary full" type="submit">إنشاء الحساب</button>
+        <p id="registerMessage" class="message"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="appView" class="app hidden">
     <aside class="sidebar">
-      <div class="side-brand"><div class="brand-mark small"></div><div><b>جامعة كردفان</b><small>لوحة التوظيف</small></div></div>
-      <div class="profile-mini"><div class="avatar" id="avatarLetter">م</div><div><b id="sideName">مستخدم</b><small id="sideRole">متقدم</small></div></div>
+      <div class="side-brand">
+        <div class="brand-mark small">WF</div>
+        <div><b>فرص العمل الدولية</b><small>منصة التوظيف</small></div>
+      </div>
+      <div class="profile-mini">
+        <div class="avatar" id="profileAvatar">م</div>
+        <div><b id="profileName">المستخدم</b><small id="profileRole">متقدم</small></div>
+      </div>
+
       <nav id="userNav" class="nav">
-        <button class="nav-link active" data-page="applyPage"> <span>＋</span> تقديم طلب وظيفة</button>
-        <button class="nav-link" data-page="myApplicationsPage"><span>▤</span> طلباتي</button>
-        <button class="nav-link" data-page="messagesPage"><span>✉</span> الرسائل <i id="unreadBadge" class="count hidden">0</i></button>
+        <button class="nav-link active" data-page="searchPage"><span>⌕</span> البحث عن وظيفة</button>
+        <button class="nav-link" data-page="myApplicationsPage"><span>▤</span> طلباتي <i id="myAppCount" class="count">0</i></button>
+        <button class="nav-link" data-page="userMessagesPage"><span>✉</span> رسائلي</button>
+        <button class="nav-link" data-page="profilePage"><span>◉</span> حسابي</button>
       </nav>
+
       <nav id="adminNav" class="nav hidden">
-        <button class="nav-link active" data-page="adminPage"><span>▦</span> طلبات التوظيف</button>
-        <button class="nav-link" data-page="adminMessagesPage"><span>✉</span> الرسائل</button>
+        <button class="nav-link active" data-page="adminDashboardPage"><span>▦</span> لوحة التحكم</button>
+        <button class="nav-link" data-page="manageJobsPage"><span>▣</span> إدارة الوظائف</button>
+        <button class="nav-link" data-page="manageCountriesPage"><span>◎</span> إدارة الدول</button>
+        <button class="nav-link" data-page="adminApplicationsPage"><span>▤</span> طلبات التقديم <i id="pendingCount" class="count">0</i></button>
+        <button class="nav-link" data-page="adminMessagesPage"><span>✉</span> إرسال رسالة</button>
       </nav>
       <button id="logoutBtn" class="logout">↪ تسجيل الخروج</button>
     </aside>
 
     <main class="main">
-      <header class="topbar"><div><span class="eyebrow">منصة التوظيف</span><h1 id="pageTitle">تقديم طلب وظيفة</h1></div><div class="top-user"><span class="online-dot"></span><span id="topName">المستخدم</span></div></header>
+      <header class="topbar">
+        <div><span class="eyebrow">منصة فرص العمل الدولية</span><h1 id="pageTitle">البحث عن وظيفة</h1></div>
+        <div class="top-user"><span class="online-dot"></span> متصل الآن</div>
+      </header>
 
-      <section id="applyPage" class="page">
-        <div class="welcome-card"><div><span class="eyebrow light">ابدأ رحلتك المهنية</span><h2>فرصتك القادمة تبدأ من هنا</h2><p>أكمل بياناتك بدقة حتى يتمكن فريق التوظيف من مراجعة طلبك.</p></div><div class="welcome-icon">✦</div></div>
-        <form id="applicationForm" class="panel">
-          <div class="section-heading"><div><h2>بيانات طلب التوظيف</h2><p>الحقول التي تحمل علامة * مطلوبة</p></div><span class="step-pill">01 / بيانات المتقدم</span></div>
-          <div class="form-grid">
-            <label>الدولة *<select id="country" required><option value="">اختر الدولة</option></select></label>
-            <label>القسم الوظيفي *<select id="category" required><option value="">اختر القسم</option></select></label>
-            <label class="span-2">الوظيفة المطلوبة *<select id="jobTitle" required disabled><option value="">اختر القسم أولاً</option></select></label>
-            <label>المؤهل الأكاديمي *<select id="qualification" required><option value="">اختر المؤهل</option><option>ثانوي</option><option>دبلوم</option><option>بكالوريوس</option><option>دبلوم عالي</option><option>ماجستير</option><option>دكتوراه</option><option>أخرى</option></select></label>
-            <label>التخصص الأكاديمي *<input id="specialty" required placeholder="مثال: نظم المعلومات"></label>
-            <label>سنوات الخبرة<input id="experience" type="number" min="0" max="60" value="0"></label>
-            <label>رابط السيرة الذاتية (اختياري)<input id="cvUrl" type="url" placeholder="https://..."></label>
-            <label class="span-2">المهارات *<textarea id="skills" rows="4" required placeholder="اكتب مهاراتك، وافصل بينها بفواصل..."></textarea></label>
-            <label class="span-2">نبذة عنك / خطاب التقديم<textarea id="coverLetter" rows="4" placeholder="اكتب نبذة مختصرة عن خبراتك وسبب اهتمامك بالوظيفة..."></textarea></label>
+      <!-- User: search -->
+      <section id="searchPage" class="page">
+        <div class="welcome-card">
+          <div><span class="eyebrow light">مستقبلك المهني يبدأ هنا</span><h2>اكتشف فرصتك القادمة</h2><p>ابحث باسم الوظيفة أو اختر الدولة المناسبة لك.</p></div>
+          <div class="welcome-icon">✦</div>
+        </div>
+        <div class="panel">
+          <div class="section-heading"><div><h2>البحث عن الوظائف</h2><p>اكتب مسمى الوظيفة أو اختر الدولة.</p></div></div>
+          <div class="search-grid">
+            <input id="jobSearchInput" type="search" placeholder="مثلاً: مبرمج، محاسب، مهندس...">
+            <select id="jobCountryFilter"><option value="">كل الدول</option></select>
+            <button id="searchJobsBtn" class="btn primary">بحث</button>
           </div>
-          <div class="form-actions"><p class="muted">تأكد من صحة البيانات قبل إرسال الطلب.</p><button class="btn primary">إرسال طلب التوظيف</button></div>
-          <p id="applicationMessage" class="message"></p>
-        </form>
+        </div>
+        <div class="section-heading"><div><h2>الوظائف المتاحة</h2><p id="jobsResultCount">جاري تحميل الوظائف...</p></div></div>
+        <div id="jobsGrid" class="jobs-grid"><div class="empty">جاري تحميل الوظائف...</div></div>
       </section>
 
+      <!-- User: applications -->
       <section id="myApplicationsPage" class="page hidden">
-        <div class="panel"><div class="section-heading"><div><h2>طلباتي</h2><p>تابع حالة جميع طلبات التوظيف التي أرسلتها.</p></div></div><div id="myApplications" class="table-wrap"></div></div>
+        <div class="panel"><div class="section-heading"><div><h2>طلباتي</h2><p>تابع حالة جميع طلبات التقديم الخاصة بك.</p></div></div><div id="myApplicationsList"></div></div>
       </section>
 
-      <section id="messagesPage" class="page hidden">
-        <div class="panel"><div class="section-heading"><div><h2>رسائلي</h2><p>الرسائل الواردة من إدارة التوظيف.</p></div></div><div id="userMessages" class="message-list"></div></div>
+      <section id="userMessagesPage" class="page hidden">
+        <div class="panel"><div class="section-heading"><div><h2>رسائلي</h2><p>الرسائل والإشعارات الواردة من إدارة المنصة.</p></div></div><div id="userMessagesList" class="message-list"></div></div>
       </section>
 
-      <section id="adminPage" class="page hidden">
-        <div class="stats-grid"><div class="stat-card"><span>إجمالي الطلبات</span><b id="totalCount">0</b><small>جميع الطلبات</small></div><div class="stat-card"><span>قيد المراجعة</span><b id="pendingCount">0</b><small>تحتاج إلى مراجعة</small></div><div class="stat-card"><span>مقبولة</span><b id="acceptedCount">0</b><small>طلبات مقبولة</small></div><div class="stat-card"><span>مرفوضة</span><b id="rejectedCount">0</b><small>طلبات مرفوضة</small></div></div>
-        <div class="panel"><div class="section-heading"><div><h2>طلبات المتقدمين</h2><p>راجع بيانات المتقدم وحدّث حالة طلبه.</p></div><button id="refreshAdmin" class="btn outline">تحديث القائمة</button></div>
-          <div class="filters"><input id="adminSearch" placeholder="ابحث بالاسم أو البريد أو الوظيفة..."><select id="statusFilter"><option value="">كل الحالات</option><option>قيد المراجعة</option><option>مقبول</option><option>مرفوض</option><option>مطلوب معلومات إضافية</option></select></div>
-          <div id="adminApplications" class="table-wrap"></div>
+      <section id="profilePage" class="page hidden">
+        <div class="panel">
+          <div class="section-heading"><div><h2>بيانات الحساب</h2><p>بيانات التواصل المسجلة في المنصة.</p></div></div>
+          <form id="profileForm" class="form-grid">
+            <label>الاسم الكامل<input id="profileEditName" required maxlength="100"></label>
+            <label>رقم الهاتف<input id="profileEditPhone" required maxlength="30"></label>
+            <label class="span-2">البريد الإلكتروني<input id="profileEditEmail" disabled></label>
+            <div class="span-2"><button class="btn primary" type="submit">حفظ التعديلات</button></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Admin dashboard -->
+      <section id="adminDashboardPage" class="page hidden">
+        <div class="welcome-card"><div><span class="eyebrow light">إدارة المنصة</span><h2>مرحباً بك، مدير النظام</h2><p>تابع الوظائف وطلبات المتقدمين من مكان واحد.</p></div><div class="welcome-icon">▦</div></div>
+        <div class="stats-grid">
+          <div class="stat-card"><span>الوظائف المنشورة</span><b id="statJobs">0</b><small>وظائف متاحة</small></div>
+          <div class="stat-card"><span>إجمالي الطلبات</span><b id="statApplications">0</b><small>جميع الطلبات</small></div>
+          <div class="stat-card"><span>قيد المراجعة</span><b id="statPending">0</b><small>تحتاج إلى قرار</small></div>
+          <div class="stat-card"><span>المقبولون</span><b id="statAccepted">0</b><small>طلبات مقبولة</small></div>
+        </div>
+        <div class="panel"><div class="section-heading"><div><h2>أحدث طلبات التقديم</h2><p>آخر الطلبات التي وصلت إلى المنصة.</p></div><button class="btn outline" data-goto="adminApplicationsPage">عرض الكل</button></div><div id="recentApplications"></div></div>
+      </section>
+
+      <!-- Admin: jobs -->
+      <section id="manageJobsPage" class="page hidden">
+        <div class="panel">
+          <div class="section-heading"><div><h2 id="jobFormTitle">إضافة وظيفة جديدة</h2><p>أدخل تفاصيل الوظيفة وشروط التقديم.</p></div></div>
+          <form id="jobForm" class="form-grid">
+            <input type="hidden" id="editJobId">
+            <label>اسم الوظيفة<input id="jobTitle" required maxlength="120" placeholder="مثلاً: مبرمج مواقع"></label>
+            <label>الدولة<select id="jobCountry" required><option value="">اختر الدولة</option></select></label>
+            <label>الراتب<input id="jobSalary" type="number" min="0" required placeholder="800"></label>
+            <label>العملة<select id="jobCurrency"><option value="USD">دولار أمريكي USD</option><option value="SAR">ريال سعودي SAR</option><option value="AED">درهم إماراتي AED</option><option value="EUR">يورو EUR</option><option value="GBP">جنيه إسترليني GBP</option><option value="SDG">جنيه سوداني SDG</option></select></label>
+            <label>فترة الراتب<select id="salaryPeriod"><option value="شهرياً">شهرياً</option><option value="أسبوعياً">أسبوعياً</option><option value="سنوياً">سنوياً</option></select></label>
+            <label>المؤهل الأكاديمي<input id="jobQualification" placeholder="بكالوريوس أو ما يعادله"></label>
+            <label>سنوات الخبرة<input id="jobExperience" type="number" min="0" value="0"></label>
+            <label>آخر موعد للتقديم<input id="jobDeadline" type="date"></label>
+            <label class="span-2">وصف الوظيفة<textarea id="jobDescription" rows="3" required></textarea></label>
+            <label class="span-2">المهارات المطلوبة (افصل بينها بفاصلة)<input id="jobSkills" placeholder="HTML, CSS, JavaScript"></label>
+            <label class="span-2">شروط ومتطلبات التقديم (كل شرط في سطر)<textarea id="jobRequirements" rows="5" placeholder="إجادة تطوير المواقع&#10;إجادة اللغة الإنجليزية"></textarea></label>
+            <label>حالة الوظيفة<select id="jobStatus"><option value="open">متاحة</option><option value="closed">مغلقة</option></select></label>
+            <div class="form-actions span-2"><button class="btn primary" type="submit" id="saveJobBtn">حفظ الوظيفة</button><button class="btn outline hidden" type="button" id="cancelJobEdit">إلغاء التعديل</button></div>
+          </form>
+        </div>
+        <div class="panel"><div class="section-heading"><div><h2>الوظائف المسجلة</h2><p>يمكنك تعديل الوظائف أو إغلاقها أو حذفها.</p></div></div><div id="adminJobsList"></div></div>
+      </section>
+
+      <!-- Admin: countries -->
+      <section id="manageCountriesPage" class="page hidden">
+        <div class="panel">
+          <div class="section-heading"><div><h2>إضافة دولة</h2><p>تظهر الدول المضافة في نموذج الوظائف والبحث.</p></div></div>
+          <form id="countryForm" class="inline-form"><input id="countryName" required maxlength="80" placeholder="اسم الدولة"><button class="btn primary" type="submit">إضافة الدولة</button></form>
+        </div>
+        <div class="panel"><div class="section-heading"><div><h2>الدول المتاحة</h2></div></div><div id="countriesList" class="chips-list"></div></div>
+      </section>
+
+      <!-- Admin: applications -->
+      <section id="adminApplicationsPage" class="page hidden">
+        <div class="panel">
+          <div class="section-heading"><div><h2>طلبات التقديم</h2><p>راجع بيانات المتقدم واتخذ قراراً بشأن طلبه.</p></div></div>
+          <div class="filters"><input id="applicationSearch" placeholder="بحث باسم المتقدم أو الوظيفة أو البريد"><select id="applicationStatusFilter"><option value="">كل الحالات</option><option value="pending">قيد المراجعة</option><option value="accepted">مقبول</option><option value="rejected">مرفوض</option><option value="more_info">مطلوب معلومات إضافية</option></select></div>
+          <div id="adminApplicationsList"></div>
         </div>
       </section>
 
       <section id="adminMessagesPage" class="page hidden">
-        <div class="panel"><div class="section-heading"><div><h2>إرسال رسالة لمتقدم</h2><p>يمكنك إرسال تحديث أو طلب معلومات إضافية.</p></div></div>
+        <div class="panel">
+          <div class="section-heading"><div><h2>إرسال رسالة إلى متقدم</h2><p>ستظهر الرسالة في حساب المستخدم ويمكن إرسال نسخة إلى بريده الإلكتروني.</p></div></div>
           <form id="adminMessageForm" class="form-grid">
-            <label class="span-2">المتقدم *<select id="messageUser" required><option value="">اختر المتقدم</option></select></label>
-            <label class="span-2">عنوان الرسالة *<input id="messageSubject" required maxlength="120" placeholder="مثال: تحديث بخصوص طلب التوظيف"></label>
-            <label class="span-2">نص الرسالة *<textarea id="messageBody" rows="5" required></textarea></label>
-            <div class="span-2 form-actions"><span></span><button class="btn primary">إرسال الرسالة</button></div>
-          </form><p id="adminMessageResult" class="message"></p>
+            <label class="span-2">المتقدم<select id="messageRecipient" required><option value="">اختر المتقدم</option></select></label>
+            <label>نوع الرسالة<select id="messageType"><option value="general">رسالة عامة</option><option value="accepted">قبول</option><option value="rejected">رفض</option><option value="more_info">طلب معلومات إضافية</option></select></label>
+            <label>عنوان الرسالة<input id="messageSubject" required maxlength="150"></label>
+            <label class="span-2">نص الرسالة<textarea id="messageBody" rows="5" required></textarea></label>
+            <label class="check-label span-2"><input id="sendEmailCopy" type="checkbox" checked> إرسال نسخة إلى البريد الإلكتروني للمستخدم (يتطلب إعداد خدمة البريد)</label>
+            <div class="span-2"><button class="btn primary" type="submit">إرسال الرسالة</button></div>
+          </form>
         </div>
       </section>
-      <footer><span id="year"></span>طلاب جامعة كردفان</footer>
     </main>
+  </section>
+
+  <!-- Job details / application modal -->
+  <div id="jobModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close-modal="jobModal">×</button>
+      <div id="jobModalContent"></div>
+    </div>
   </div>
-  <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="modal-close">×</button><div id="modalContent"></div></div></div>
+
+  <!-- Application detail modal -->
+  <div id="applicationModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close-modal="applicationModal">×</button>
+      <div id="applicationModalContent"></div>
+    </div>
+  </div>
+
+  <div id="submittedView" class="submitted-view hidden">
+    <div class="submitted-card">
+      <div class="success-icon">✓</div>
+      <h1>تم التقديم للوظيفة بنجاح</h1>
+      <p>تم استلام طلبك وإرساله إلى مدير النظام للمراجعة.</p>
+      <div class="status pending">حالة الطلب: قيد المراجعة</div>
+      <p class="muted">يرجى الانتظار. ستصلك رسالة عند اتخاذ القرار.</p>
+      <button id="backAfterSubmit" class="btn primary">العودة إلى المنصة</button>
+    </div>
+  </div>
+
   <script type="module" src="app.js"></script>
-</body></html>
+</body>
+</html>
