@@ -1,1376 +1,439 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
-
 import {
-    getAuth,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged,
-    updateProfile
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged, sendPasswordResetEmail, updateProfile
 } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
-
 import {
-    getFirestore,
-    doc,
-    setDoc,
-    getDoc,
-    addDoc,
-    collection,
-    query,
-    where,
-    getDocs,
-    updateDoc,
-    serverTimestamp,
-    orderBy,
-    onSnapshot
+  getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs,
+  updateDoc, deleteDoc, query, where, orderBy, serverTimestamp, onSnapshot
 } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
-
-import { firebaseConfig } from "./firebase-config.js";
-
-// =====================================
-// 1. Firebase Initialization
-// =====================================
+import { firebaseConfig, ADMIN_UID } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
-
-// =====================================
-// 2. Global Variables
-// =====================================
-
-let currentUser = null;
-let currentProfile = null;
-let allAdminApps = [];
-let stopMessages = null;
-let isRegistering = false;
-
-// ضع UID حساب المدير الوحيد من Firebase Authentication هنا
-const ADMIN_UID = "kZVS7ZAD5bQwjr8nsjVZkoOw6li2";
-
-function isAdminUser() {
-    return !!currentUser &&
-        currentUser.uid === ADMIN_UID &&
-        currentProfile?.role === "admin";
-}
-
-// =====================================
-// 3. Countries
-// =====================================
-
-const countries = [
-    "السودان", "مصر", "السعودية", "الإمارات",
-    "قطر", "الكويت", "البحرين", "عُمان",
-    "الأردن", "العراق", "تركيا", "أذربيجان",
-    "المغرب", "الجزائر", "تونس", "ليبيا",
-    "جنوب السودان", "إثيوبيا", "كينيا", "أوغندا",
-    "نيجيريا", "المملكة المتحدة",
-    "الولايات المتحدة", "كندا", "ألمانيا",
-    "فرنسا", "أخرى"
-];
-
-// =====================================
-// 4. Jobs
-// =====================================
-
-const jobs = {
-
-    "الإدارة والأعمال": [
-        "مدير إداري",
-        "مساعد إداري",
-        "مدير موارد بشرية",
-        "موظف استقبال",
-        "محاسب",
-        "مدير مشاريع"
-    ],
-
-    "تقنية المعلومات": [
-        "مطور مواقع",
-        "مطور تطبيقات",
-        "مهندس شبكات",
-        "مسؤول قواعد بيانات",
-        "دعم فني",
-        "محلل نظم"
-    ],
-
-    "الهندسة": [
-        "مهندس مدني",
-        "مهندس كهرباء",
-        "مهندس ميكانيكا",
-        "مهندس معماري"
-    ],
-
-    "التعليم والتدريب": [
-        "معلم",
-        "محاضر",
-        "مدرب",
-        "مشرف أكاديمي"
-    ],
-
-    "الصحة والطب": [
-        "طبيب",
-        "ممرض",
-        "صيدلي",
-        "فني مختبر",
-        "إداري صحي"
-    ],
-
-    "المبيعات والتسويق": [
-        "مسؤول تسويق",
-        "مندوب مبيعات",
-        "مدير تسويق رقمي",
-        "خدمة عملاء"
-    ],
-
-    "المالية والمحاسبة": [
-        "محاسب مالي",
-        "مراجع داخلي",
-        "محلل مالي",
-        "أمين خزينة"
-    ],
-
-    "الإعلام والتصميم": [
-        "مصمم جرافيك",
-        "مصمم UI/UX",
-        "محرر محتوى",
-        "مصور"
-    ],
-
-    "الخدمات والعمليات": [
-        "سائق",
-        "فني صيانة",
-        "مسؤول مخازن",
-        "عامل خدمات"
-    ]
-
+const state = {
+  user: null, isAdmin: false, profile: null, jobs: [], countries: [],
+  applications: [], users: [], messages: [], unsubscribers: [],
+  currentJob: null, lastApplicationId: null
 };
 
-// =====================================
-// 5. Helper Functions
-// =====================================
-
-const statusClass = s =>
-    s === "مقبول" ? "accepted" :
-    s === "مرفوض" ? "rejected" :
-    s === "مطلوب معلومات إضافية" ? "more" :
-    "pending";
-
-const esc = s =>
-    String(s ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    }[c]));
-
-function authMsg(t, ok = false) {
-    $("authMessage").textContent = t;
-    $("authMessage").className =
-        "message" + (ok ? " success" : "");
-}
-
-function firebaseError(e) {
-
-    const map = {
-        "auth/email-already-in-use":
-            "البريد الإلكتروني مستخدم مسبقاً",
-
-        "auth/invalid-email":
-            "البريد الإلكتروني غير صحيح",
-
-        "auth/weak-password":
-            "كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل",
-
-        "auth/invalid-credential":
-            "البريد الإلكتروني أو كلمة المرور غير صحيحة",
-
-        "auth/user-not-found":
-            "المستخدم غير موجود",
-
-        "auth/wrong-password":
-            "كلمة المرور غير صحيحة",
-
-        "auth/too-many-requests":
-            "محاولات كثيرة، حاول لاحقاً",
-
-        "auth/operation-not-allowed":
-            "طريقة تسجيل الدخول غير مفعلة في Firebase",
-
-        "permission-denied":
-            "لا توجد صلاحية للوصول إلى قاعدة البيانات",
-
-        "unavailable":
-            "تعذر الاتصال بخدمة Firebase"
-    };
-
-    return map[e.code] || "حدث خطأ: " + e.message;
-}
-
-function dateOf(ts) {
-    return ts?.toDate
-        ? ts.toDate().toLocaleDateString("ar")
-        : "—";
-}
-
-// =====================================
-// 6. Initialize Page
-// =====================================
-
-countries.forEach(c =>
-    $("country").add(new Option(c, c))
-);
-
-Object.keys(jobs).forEach(c =>
-    $("category").add(new Option(c, c))
-);
-
-$("year").textContent = new Date().getFullYear();
-
-// =====================================
-// 7. Login / Register Tabs
-// =====================================
-
-document.querySelectorAll(".tab").forEach(btn => {
-
-    btn.addEventListener("click", () => {
-
-        document.querySelectorAll(".tab").forEach(x =>
-            x.classList.toggle("active", x === btn)
-        );
-
-        $("loginForm").classList.toggle(
-            "hidden",
-            btn.dataset.tab !== "login"
-        );
-
-        $("registerForm").classList.toggle(
-            "hidden",
-            btn.dataset.tab !== "register"
-        );
-
-        $("authMessage").textContent = "";
-
-    });
-
-});
-
-// =====================================
-// 8. Category and Job Selection
-// =====================================
-
-$("category").addEventListener("change", () => {
-
-    $("jobTitle").innerHTML =
-        '<option value="">اختر الوظيفة</option>';
-
-    (jobs[$("category").value] || []).forEach(j => {
-        $("jobTitle").add(new Option(j, j));
-    });
-
-    $("jobTitle").disabled = !$("category").value;
-
-});
-
-// =====================================
-// 9. Register New User
-// =====================================
-
-$("registerForm").addEventListener("submit", async e => {
-
-    e.preventDefault();
-
-    if (isRegistering) return;
-
-    isRegistering = true;
-
-    authMsg("جارٍ إنشاء الحساب وحفظ بيانات المستخدم...");
-
-    let createdUser = null;
-
-    try {
-
-        const name = $("regName").value.trim();
-
-        const email = $("regEmail").value.trim().toLowerCase();
-
-        const phone = $("regPhone").value.trim();
-
-        const password = $("regPassword").value;
-
-        if (!name || !email || !phone || !password) {
-            throw new Error("يرجى إدخال جميع البيانات المطلوبة.");
-        }
-
-        // Create Firebase Authentication Account
-
-        const cred = await createUserWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-        createdUser = cred.user;
-
-        // Update User Display Name
-
-        await updateProfile(createdUser, {
-            displayName: name
-        });
-
-        // Create User Profile in Firestore
-        // جميع الحسابات الجديدة تكون user فقط
-
-        const profile = {
-
-            uid: createdUser.uid,
-
-            name: name,
-
-            email: email,
-
-            phone: phone,
-
-            role: "user",
-
-            createdAt: serverTimestamp()
-
-        };
-
-        await setDoc(
-            doc(db, "users", createdUser.uid),
-            profile
-        );
-
-        // Verify User Profile
-
-        const snap = await getDoc(
-            doc(db, "users", createdUser.uid)
-        );
-
-        if (!snap.exists()) {
-            throw new Error(
-                "لم يتم العثور على ملف المستخدم بعد الحفظ."
-            );
-        }
-
-        // Load User Data
-
-        currentUser = createdUser;
-
-        currentProfile = snap.data();
-
-        // Registration Successful
-
-        authMsg("تم إنشاء الحساب بنجاح.", true);
-
-        $("registerForm").reset();
-
-        // Open Dashboard
-
-        showApp();
-
-    } catch (err) {
-
-        console.error("Registration Error:", err);
-
-        if (createdUser) {
-
-            try {
-                await signOut(auth);
-            } catch (signOutError) {
-                console.error(signOutError);
-            }
-
-            authMsg(
-                "تم إنشاء حساب الدخول، لكن تعذر حفظ ملف المستخدم. " +
-                firebaseError(err)
-            );
-
-        } else {
-
-            authMsg(firebaseError(err));
-
-        }
-
-    } finally {
-
-        isRegistering = false;
-
-    }
-
-});
-
-// =====================================
-// 10. Login
-// =====================================
-
-$("loginForm").addEventListener("submit", async e => {
-
-    e.preventDefault();
-
-    authMsg("جارٍ تسجيل الدخول...");
-
-    try {
-
-        const email = $("loginEmail").value.trim().toLowerCase();
-
-        const password = $("loginPassword").value;
-
-        await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-    } catch (err) {
-
-        authMsg(firebaseError(err));
-
-    }
-
-});
-
-// =====================================
-// 11. Logout
-// =====================================
-
-$("logoutBtn").onclick = async () => {
-
-    try {
-
-        await signOut(auth);
-
-    } catch (err) {
-
-        alert(firebaseError(err));
-
-    }
-
+const STATUS = {
+  pending: ["قيد المراجعة", "pending"],
+  accepted: ["مقبول", "accepted"],
+  rejected: ["مرفوض", "rejected"],
+  more_info: ["مطلوب معلومات إضافية", "more"]
+};
+const PAGE_TITLES = {
+  searchPage:"البحث عن وظيفة", myApplicationsPage:"طلباتي", userMessagesPage:"رسائلي",
+  profilePage:"حسابي", adminDashboardPage:"لوحة التحكم", manageJobsPage:"إدارة الوظائف",
+  manageCountriesPage:"إدارة الدول", adminApplicationsPage:"طلبات التقديم", adminMessagesPage:"إرسال رسالة"
 };
 
-// =====================================
-// 12. Authentication State
-// =====================================
-
-onAuthStateChanged(auth, async user => {
-
-    currentUser = user;
-
-    if (!user) {
-
-        $("authView").classList.remove("hidden");
-
-        $("appView").classList.add("hidden");
-
-        if (stopMessages) {
-            stopMessages();
-            stopMessages = null;
-        }
-
-        currentProfile = null;
-
-        return;
-
-    }
-
-    // Prevent profile checking during registration
-
-    if (isRegistering) return;
-
-    try {
-
-        const snap = await getDoc(
-            doc(db, "users", user.uid)
-        );
-
-        if (!snap.exists()) {
-
-            authMsg("تعذر العثور على ملف المستخدم.");
-
-            await signOut(auth);
-
-            return;
-
-        }
-
-        currentProfile = snap.data();
-
-        showApp();
-
-    } catch (err) {
-
-        console.error("Profile Loading Error:", err);
-
-        alert(
-            "تعذر تحميل الملف الشخصي: " +
-            firebaseError(err)
-        );
-
-    }
-
-});
-
-// =====================================
-// 13. Show Application Dashboard
-// =====================================
-
-function showApp() {
-
-    if (!currentUser || !currentProfile) return;
-
-    $("authView").classList.add("hidden");
-
-    $("appView").classList.remove("hidden");
-
-    // المدير هو UID المحدد فقط
-    const admin = isAdminUser();
-
-    const name = currentProfile.name || "مستخدم";
-
-    $("sideName").textContent = name;
-
-    $("topName").textContent = name;
-
-    $("sideRole").textContent = admin
-        ? "مدير النظام"
-        : "متقدم للوظيفة";
-
-    $("avatarLetter").textContent =
-        name.charAt(0);
-
-    $("userNav").classList.toggle("hidden", admin);
-
-    $("adminNav").classList.toggle("hidden", !admin);
-
-    showPage(admin ? "adminPage" : "applyPage");
-
-    if (admin) {
-
-        loadAdminApplications();
-
-    } else {
-
-        loadMyApplications();
-
-    }
-
-    listenMessages(admin);
-
+function toast(message, type="success") {
+  const el=$("toast"); el.textContent=message; el.className=`toast ${type}`;
+  clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.add("hidden"),3800);
+}
+function showMessage(id,message,type="error"){
+  const el=$(id); if(!el)return; el.textContent=message; el.className=`message ${type}`;
+}
+function escapeHTML(value=""){
+  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function cleanText(id){return $(id).value.trim();}
+function money(job){
+  const n=Number(job.salary||0).toLocaleString("en-US");
+  return `${n} ${escapeHTML(job.currency||"USD")} ${escapeHTML(job.salaryPeriod||"شهرياً")}`;
+}
+function statusHTML(status){
+  const s=STATUS[status]||STATUS.pending;
+  return `<span class="status ${s[1]}">${s[0]}</span>`;
+}
+function stopListeners(){
+  state.unsubscribers.forEach(fn=>{try{fn()}catch{}});
+  state.unsubscribers=[];
+}
+function listen(path,callback,options={}){
+  const qref=options.constraints ? query(collection(db,path),...options.constraints) : collection(db,path);
+  const unsub=onSnapshot(qref,snap=>callback(snap.docs.map(d=>({id:d.id,...d.data()}))),err=>{
+    console.error(path,err); toast("تعذر تحديث البيانات. تحقق من صلاحيات Firebase.","error");
+  });
+  state.unsubscribers.push(unsub);
+}
+function showAuth(tab="login"){
+  $("authView").classList.remove("hidden"); $("appView").classList.add("hidden"); $("submittedView").classList.add("hidden");
+  document.querySelectorAll("[data-auth-tab]").forEach(b=>b.classList.toggle("active",b.dataset.authTab===tab));
+  $("loginForm").classList.toggle("hidden",tab!=="login"); $("registerForm").classList.toggle("hidden",tab!=="register");
+}
+function showApp(){
+  $("authView").classList.add("hidden"); $("submittedView").classList.add("hidden"); $("appView").classList.remove("hidden");
+  $("profileName").textContent=state.profile?.name||state.user.displayName||state.user.email;
+  $("profileAvatar").textContent=(state.profile?.name||"م").trim().charAt(0);
+  $("profileRole").textContent=state.isAdmin?"مدير النظام":"متقدم";
+  $("userNav").classList.toggle("hidden",state.isAdmin);
+  $("adminNav").classList.toggle("hidden",!state.isAdmin);
+  $("profileEditName").value=state.profile?.name||"";
+  $("profileEditPhone").value=state.profile?.phone||"";
+  $("profileEditEmail").value=state.user.email||"";
+  goTo(state.isAdmin?"adminDashboardPage":"searchPage");
+}
+function goTo(pageId){
+  if(!PAGE_TITLES[pageId])return;
+  if(state.isAdmin && ["searchPage","myApplicationsPage","userMessagesPage","profilePage"].includes(pageId))return;
+  if(!state.isAdmin && ["adminDashboardPage","manageJobsPage","manageCountriesPage","adminApplicationsPage","adminMessagesPage"].includes(pageId))return;
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("hidden",p.id!==pageId));
+  document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===pageId));
+  $("pageTitle").textContent=PAGE_TITLES[pageId];
+  if(pageId==="adminDashboardPage")renderDashboard();
+  if(pageId==="manageJobsPage")renderAdminJobs();
+  if(pageId==="manageCountriesPage")renderCountries();
+  if(pageId==="adminApplicationsPage")renderAdminApplications();
+  if(pageId==="myApplicationsPage")renderMyApplications();
+  if(pageId==="userMessagesPage")renderUserMessages();
+  if(pageId==="adminMessagesPage")populateMessageRecipients();
+}
+function showModal(id){$(id).classList.remove("hidden")}
+function closeModal(id){$(id).classList.add("hidden")}
+function dateText(value){
+  if(!value)return "غير محدد";
+  const d=value.toDate?value.toDate():new Date(value);
+  return isNaN(d)? "غير محدد":d.toLocaleDateString("ar");
+}
+function sortedNewest(items){
+  return [...items].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
 }
 
-// =====================================
-// 14. Navigation
-// =====================================
-
-function showPage(id) {
-
-    // منع المتقدم من فتح صفحات المدير
-    if (
-        ["adminPage", "adminMessagesPage"].includes(id) &&
-        !isAdminUser()
-    ) {
-        id = "applyPage";
-    }
-
-    // منع المدير من فتح صفحات المتقدم
-    if (
-        ["applyPage", "myApplicationsPage", "messagesPage"].includes(id) &&
-        isAdminUser()
-    ) {
-        id = "adminPage";
-    }
-
-    document.querySelectorAll(".page").forEach(p => {
-
-        p.classList.toggle(
-            "hidden",
-            p.id !== id
-        );
-
+// Auth tabs
+document.querySelectorAll("[data-auth-tab]").forEach(btn=>btn.addEventListener("click",()=>showAuth(btn.dataset.authTab)));
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault(); showMessage("loginMessage","جارٍ تسجيل الدخول...");
+  try{
+    await signInWithEmailAndPassword(auth,cleanText("loginEmail"),$("loginPassword").value);
+    showMessage("loginMessage","");
+  }catch(err){showMessage("loginMessage",authError(err));}
+});
+$("registerForm").addEventListener("submit",async e=>{
+  e.preventDefault(); showMessage("registerMessage","جارٍ إنشاء الحساب...");
+  try{
+    const name=cleanText("registerName"),phone=cleanText("registerPhone"),email=cleanText("registerEmail");
+    const cred=await createUserWithEmailAndPassword(auth,email,$("registerPassword").value);
+    await updateProfile(cred.user,{displayName:name});
+    await setDoc(doc(db,"users",cred.user.uid),{
+      uid:cred.user.uid,name,phone,email,role:"user",createdAt:serverTimestamp()
     });
+    toast("تم إنشاء الحساب بنجاح.");
+  }catch(err){showMessage("registerMessage",authError(err));}
+});
+$("forgotPassword").addEventListener("click",async()=>{
+  const email=cleanText("loginEmail");
+  if(!email){toast("أدخل بريدك الإلكتروني أولاً.","error");return;}
+  try{await sendPasswordResetEmail(auth,email);toast("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك.");}
+  catch(err){toast(authError(err),"error");}
+});
+$("logoutBtn").addEventListener("click",async()=>{stopListeners();await signOut(auth);});
+function authError(err){
+  const map={
+    "auth/email-already-in-use":"هذا البريد مسجل مسبقاً.",
+    "auth/invalid-email":"البريد الإلكتروني غير صحيح.",
+    "auth/weak-password":"كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
+    "auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "auth/user-not-found":"لا يوجد حساب بهذا البريد.",
+    "auth/wrong-password":"كلمة المرور غير صحيحة.",
+    "auth/too-many-requests":"محاولات كثيرة. حاول لاحقاً."
+  };
+  return map[err.code]||err.message||"حدث خطأ غير متوقع.";
+}
 
-    document.querySelectorAll(".nav-link").forEach(b => {
+onAuthStateChanged(auth,async user=>{
+  stopListeners();
+  if(!user){state.user=null;state.profile=null;showAuth();return;}
+  state.user=user;
+  try{
+    const profileSnap=await getDoc(doc(db,"users",user.uid));
+    state.profile=profileSnap.exists()?profileSnap.data():{name:user.displayName||"",email:user.email,phone:""};
+    state.isAdmin=user.uid===ADMIN_UID;
+    if(state.isAdmin && !profileSnap.exists()){
+      await setDoc(doc(db,"users",user.uid),{uid:user.uid,name:user.displayName||"مدير النظام",email:user.email,phone:"",role:"admin",createdAt:serverTimestamp()});
+      state.profile={name:user.displayName||"مدير النظام",email:user.email,role:"admin"};
+    }
+    showApp();
+    startDataListeners();
+  }catch(err){
+    console.error(err);toast("تعذر تحميل ملف الحساب. راجع قواعد Firestore وإعدادات المدير.","error");
+    await signOut(auth);
+  }
+});
 
-        b.classList.toggle(
-            "active",
-            b.dataset.page === id
-        );
+function startDataListeners(){
+  listen("jobs",items=>{state.jobs=items;renderJobs();renderAdminJobs();updateDashboardStats();});
+  listen("countries",items=>{state.countries=items.sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"));renderCountryOptions();renderCountries();});
+  if(state.isAdmin){
+    listen("applications",items=>{state.applications=sortedNewest(items);renderAdminApplications();renderDashboard();updateDashboardStats();$("pendingCount").textContent=items.filter(x=>x.status==="pending").length;});
+    listen("users",items=>{state.users=items;populateMessageRecipients();});
+  }else{
+    listen("applications",items=>{state.applications=sortedNewest(items.filter(x=>x.userId===state.user.uid));renderMyApplications();$("myAppCount").textContent=state.applications.length;});
+    listen("messages",items=>{state.messages=sortedNewest(items.filter(x=>x.userId===state.user.uid));renderUserMessages();});
+  }
+}
 
+// Jobs search and display
+function renderCountryOptions(){
+  const opts=state.countries.map(c=>`<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join("");
+  const filter=$("jobCountryFilter"),selected=filter.value;
+  filter.innerHTML='<option value="">كل الدول</option>'+opts;filter.value=selected;
+  const jobCountry=$("jobCountry"),old=jobCountry.value;
+  jobCountry.innerHTML='<option value="">اختر الدولة</option>'+opts;jobCountry.value=old;
+}
+function filteredJobs(){
+  const term=cleanText("jobSearchInput").toLowerCase(),country=$("jobCountryFilter").value;
+  return state.jobs.filter(j=>j.status==="open" && (!j.deadline || new Date(j.deadline+"T23:59:59")>=new Date()) &&
+    (!term || (j.title||"").toLowerCase().includes(term) || (j.description||"").toLowerCase().includes(term) || (j.skills||[]).join(" ").toLowerCase().includes(term)) &&
+    (!country || j.country===country));
+}
+function renderJobs(){
+  if(!$("jobsGrid"))return;
+  const jobs=filteredJobs();
+  $("jobsResultCount").textContent=`تم العثور على ${jobs.length} وظيفة`;
+  $("jobsGrid").innerHTML=jobs.length?jobs.map(j=>`
+    <article class="job-card">
+      <div class="job-meta"><span>📍 ${escapeHTML(j.country)}</span><span>◷ ${escapeHTML(j.experience||0)} سنة خبرة</span></div>
+      <h3>${escapeHTML(j.title)}</h3>
+      <div class="salary">${money(j)}</div>
+      <p>${escapeHTML(j.description||"لا يوجد وصف إضافي.")}</p>
+      <div class="job-meta"><span>المؤهل: ${escapeHTML(j.qualification||"غير محدد")}</span><span>آخر موعد: ${dateText(j.deadline)}</span></div>
+      <button class="btn primary" data-job-details="${j.id}">عرض التفاصيل والتقديم</button>
+    </article>`).join(""):'<div class="empty panel">لا توجد وظائف مطابقة حالياً.</div>';
+}
+$("searchJobsBtn").addEventListener("click",renderJobs);
+$("jobSearchInput").addEventListener("input",renderJobs);
+$("jobCountryFilter").addEventListener("change",renderJobs);
+
+$("jobsGrid").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-job-details]");if(!btn)return;
+  const job=state.jobs.find(j=>j.id===btn.dataset.jobDetails);if(job)openJobDetails(job);
+});
+function openJobDetails(job){
+  state.currentJob=job;
+  const requirements=(job.requirements||[]).filter(Boolean);
+  const skills=(job.skills||[]).filter(Boolean);
+  $("jobModalContent").innerHTML=`
+    <span class="eyebrow">تفاصيل الوظيفة</span><h2>${escapeHTML(job.title)}</h2>
+    <div class="job-meta"><span>📍 ${escapeHTML(job.country)}</span><span>المؤهل: ${escapeHTML(job.qualification||"غير محدد")}</span><span>الخبرة: ${escapeHTML(job.experience||0)} سنة</span></div>
+    <h2 class="salary">${money(job)}</h2>
+    <h3>وصف الوظيفة</h3><p>${escapeHTML(job.description||"لا يوجد وصف.")}</p>
+    <h3>المهارات المطلوبة</h3><p>${skills.length?skills.map(escapeHTML).join("، "):"لم تحدد مهارات."}</p>
+    <h3>شروط ومتطلبات التقديم</h3><ul>${requirements.length?requirements.map(r=>`<li>${escapeHTML(r)}</li>`).join(""):"<li>لا توجد شروط إضافية.</li>"}</ul>
+    <p><b>آخر موعد للتقديم:</b> ${dateText(job.deadline)}</p>
+    <button id="applyNowBtn" class="btn primary full">تقديم الآن</button>`;
+  showModal("jobModal");
+  $("applyNowBtn").addEventListener("click",()=>applyForJob(job));
+}
+async function applyForJob(job){
+  if(!state.user){toast("سجل الدخول أولاً.","error");return;}
+  try{
+    const duplicate=state.applications.some(a=>a.jobId===job.id);
+    if(duplicate){toast("سبق أن قدمت طلباً لهذه الوظيفة.","error");return;}
+    const profileSnap=await getDoc(doc(db,"users",state.user.uid));
+    const profile=profileSnap.data()||{};
+    const ref=await addDoc(collection(db,"applications"),{
+      userId:state.user.uid,applicantName:profile.name||state.user.displayName||"",
+      email:state.user.email,phone:profile.phone||"",jobId:job.id,jobTitle:job.title,
+      country:job.country,salary:job.salary||0,currency:job.currency||"USD",
+      status:"pending",createdAt:serverTimestamp(),updatedAt:serverTimestamp()
     });
-
-    const titles = {
-
-        applyPage: "تقديم طلب وظيفة",
-
-        myApplicationsPage: "طلباتي",
-
-        messagesPage: "الرسائل",
-
-        adminPage: "إدارة طلبات التوظيف",
-
-        adminMessagesPage: "إرسال رسالة"
-
-    };
-
-    $("pageTitle").textContent =
-        titles[id] || "لوحة التحكم";
-
-    if (id === "messagesPage") {
-        loadUserMessages();
-    }
-
-    if (id === "adminMessagesPage") {
-        populateMessageUsers();
-    }
-
+    state.lastApplicationId=ref.id;
+    closeModal("jobModal");
+    $("appView").classList.add("hidden");$("submittedView").classList.remove("hidden");
+  }catch(err){console.error(err);toast("تعذر إرسال الطلب. تحقق من اتصالك وصلاحيات قاعدة البيانات.","error");}
 }
+$("backAfterSubmit").addEventListener("click",()=>{
+  $("submittedView").classList.add("hidden");$("appView").classList.remove("hidden");goTo("myApplicationsPage");
+});
 
-document.querySelectorAll(".nav-link").forEach(b => {
+// User applications/messages/profile
+function renderMyApplications(){
+  const el=$("myApplicationsList");if(!el)return;
+  el.innerHTML=state.applications.length?`<div class="table-wrap"><table><thead><tr><th>الوظيفة</th><th>الدولة</th><th>تاريخ التقديم</th><th>الحالة</th></tr></thead><tbody>${state.applications.map(a=>`<tr><td><b>${escapeHTML(a.jobTitle)}</b></td><td>${escapeHTML(a.country)}</td><td>${dateText(a.createdAt)}</td><td>${statusHTML(a.status)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">لم تقدم على أي وظيفة حتى الآن.</div>';
+}
+function renderUserMessages(){
+  const el=$("userMessagesList");if(!el)return;
+  el.innerHTML=state.messages.length?state.messages.map(m=>`<article class="message-item"><h3>${escapeHTML(m.subject||"رسالة من الإدارة")}</h3><p>${escapeHTML(m.body||"")}</p><small>${dateText(m.createdAt)}</small></article>`).join(""):'<div class="empty">لا توجد رسائل حالياً.</div>';
+}
+$("profileForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+    const name=cleanText("profileEditName"),phone=cleanText("profileEditPhone");
+    await updateDoc(doc(db,"users",state.user.uid),{name,phone,updatedAt:serverTimestamp()});
+    await updateProfile(state.user,{displayName:name});
+    state.profile={...state.profile,name,phone};showApp();toast("تم تحديث بيانات الحساب.");
+  }catch(err){console.error(err);toast("تعذر حفظ البيانات.","error");}
+});
 
-    b.addEventListener("click", () => {
+// Admin jobs
+$("jobForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!state.isAdmin)return;
+  const data={
+    title:cleanText("jobTitle"),country:$("jobCountry").value,salary:Number($("jobSalary").value),
+    currency:$("jobCurrency").value,salaryPeriod:$("salaryPeriod").value,
+    qualification:cleanText("jobQualification"),experience:Number($("jobExperience").value||0),
+    deadline:$("jobDeadline").value||"",description:cleanText("jobDescription"),
+    skills:cleanText("jobSkills").split(",").map(x=>x.trim()).filter(Boolean),
+    requirements:cleanText("jobRequirements").split("\n").map(x=>x.trim()).filter(Boolean),
+    status:$("jobStatus").value,updatedAt:serverTimestamp()
+  };
+  try{
+    const id=cleanText("editJobId");
+    if(id)await updateDoc(doc(db,"jobs",id),data);
+    else await addDoc(collection(db,"jobs"),{...data,createdAt:serverTimestamp(),createdBy:state.user.uid});
+    resetJobForm();toast(id?"تم تحديث الوظيفة.":"تمت إضافة الوظيفة.");
+  }catch(err){console.error(err);toast("تعذر حفظ الوظيفة. راجع صلاحيات المدير.","error");}
+});
+function resetJobForm(){
+  $("jobForm").reset();$("editJobId").value="";$("jobExperience").value=0;
+  $("jobFormTitle").textContent="إضافة وظيفة جديدة";$("saveJobBtn").textContent="حفظ الوظيفة";
+  $("cancelJobEdit").classList.add("hidden");
+}
+$("cancelJobEdit").addEventListener("click",resetJobForm);
+function renderAdminJobs(){
+  const el=$("adminJobsList");if(!el)return;
+  el.innerHTML=state.jobs.length?`<div class="table-wrap"><table><thead><tr><th>الوظيفة</th><th>الدولة</th><th>الراتب</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>${sortedNewest(state.jobs).map(j=>`<tr><td><b>${escapeHTML(j.title)}</b></td><td>${escapeHTML(j.country)}</td><td>${money(j)}</td><td>${j.status==="open"?'<span class="status accepted">متاحة</span>':'<span class="status rejected">مغلقة</span>'}</td><td><button class="table-action" data-edit-job="${j.id}">تعديل</button> <button class="table-action" data-toggle-job="${j.id}">${j.status==="open"?"إغلاق":"فتح"}</button> <button class="table-action danger" data-delete-job="${j.id}">حذف</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">لم تتم إضافة وظائف بعد.</div>';
+}
+$("adminJobsList").addEventListener("click",async e=>{
+  const edit=e.target.closest("[data-edit-job]"),toggle=e.target.closest("[data-toggle-job]"),del=e.target.closest("[data-delete-job]");
+  if(edit){
+    const j=state.jobs.find(x=>x.id===edit.dataset.editJob);if(!j)return;
+    $("editJobId").value=j.id;$("jobTitle").value=j.title||"";$("jobCountry").value=j.country||"";
+    $("jobSalary").value=j.salary||0;$("jobCurrency").value=j.currency||"USD";$("salaryPeriod").value=j.salaryPeriod||"شهرياً";
+    $("jobQualification").value=j.qualification||"";$("jobExperience").value=j.experience||0;$("jobDeadline").value=j.deadline||"";
+    $("jobDescription").value=j.description||"";$("jobSkills").value=(j.skills||[]).join(", ");$("jobRequirements").value=(j.requirements||[]).join("\n");
+    $("jobStatus").value=j.status||"open";$("jobFormTitle").textContent="تعديل الوظيفة";$("saveJobBtn").textContent="حفظ التعديلات";$("cancelJobEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+  }
+  if(toggle){
+    const j=state.jobs.find(x=>x.id===toggle.dataset.toggleJob);if(!j)return;
+    try{await updateDoc(doc(db,"jobs",j.id),{status:j.status==="open"?"closed":"open",updatedAt:serverTimestamp()});toast("تم تحديث حالة الوظيفة.");}
+    catch(err){toast("تعذر تحديث الوظيفة.","error");}
+  }
+  if(del){
+    if(!confirm("هل أنت متأكد من حذف الوظيفة؟"))return;
+    try{await deleteDoc(doc(db,"jobs",del.dataset.deleteJob));toast("تم حذف الوظيفة.");}
+    catch(err){toast("تعذر حذف الوظيفة.","error");}
+  }
+});
 
-        showPage(b.dataset.page);
+// Countries
+$("countryForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!state.isAdmin)return;
+  const name=cleanText("countryName");if(state.countries.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast("هذه الدولة موجودة بالفعل.","error");return;}
+  try{await addDoc(collection(db,"countries"),{name,createdAt:serverTimestamp(),createdBy:state.user.uid});$("countryName").value="";toast("تمت إضافة الدولة.");}
+  catch(err){toast("تعذرت إضافة الدولة.","error");}
+});
+function renderCountries(){
+  const el=$("countriesList");if(!el)return;
+  el.innerHTML=state.countries.length?state.countries.map(c=>`<span class="country-chip">${escapeHTML(c.name)} <button title="حذف الدولة" data-delete-country="${c.id}">×</button></span>`).join(""):'<div class="empty">لم تتم إضافة دول بعد.</div>';
+}
+$("countriesList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-delete-country]");if(!b)return;
+  if(!confirm("حذف الدولة؟ لن يؤثر ذلك تلقائياً على الوظائف القديمة."))return;
+  try{await deleteDoc(doc(db,"countries",b.dataset.deleteCountry));toast("تم حذف الدولة.");}
+  catch(err){toast("تعذر حذف الدولة.","error");}
+});
 
+// Admin applications and decisions
+function renderAdminApplications(){
+  const el=$("adminApplicationsList");if(!el)return;
+  const term=($("applicationSearch")?.value||"").toLowerCase(),filter=$("applicationStatusFilter")?.value||"";
+  const items=state.applications.filter(a=>(!filter||a.status===filter)&&(!term||[a.applicantName,a.email,a.jobTitle,a.country].join(" ").toLowerCase().includes(term)));
+  el.innerHTML=items.length?`<div class="table-wrap"><table><thead><tr><th>المتقدم</th><th>الوظيفة</th><th>الدولة</th><th>تاريخ الطلب</th><th>الحالة</th><th>التفاصيل</th></tr></thead><tbody>${items.map(a=>`<tr><td><b>${escapeHTML(a.applicantName)}</b><br>${escapeHTML(a.email)}</td><td>${escapeHTML(a.jobTitle)}</td><td>${escapeHTML(a.country)}</td><td>${dateText(a.createdAt)}</td><td>${statusHTML(a.status)}</td><td><button class="table-action" data-view-application="${a.id}">مراجعة</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">لا توجد طلبات مطابقة.</div>';
+}
+$("applicationSearch").addEventListener("input",renderAdminApplications);
+$("applicationStatusFilter").addEventListener("change",renderAdminApplications);
+$("adminApplicationsList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-view-application]");if(!b)return;
+  const a=state.applications.find(x=>x.id===b.dataset.viewApplication);if(a)openApplicationReview(a);
+});
+function openApplicationReview(a){
+  $("applicationModalContent").innerHTML=`
+    <span class="eyebrow">مراجعة طلب التقديم</span><h2>${escapeHTML(a.applicantName)}</h2>
+    <div class="detail-grid">
+      <div class="detail-box"><small>البريد الإلكتروني</small><b>${escapeHTML(a.email)}</b></div>
+      <div class="detail-box"><small>الهاتف</small><b>${escapeHTML(a.phone||"غير مسجل")}</b></div>
+      <div class="detail-box"><small>الوظيفة</small><b>${escapeHTML(a.jobTitle)}</b></div>
+      <div class="detail-box"><small>الدولة</small><b>${escapeHTML(a.country)}</b></div>
+      <div class="detail-box"><small>تاريخ التقديم</small><b>${dateText(a.createdAt)}</b></div>
+      <div class="detail-box"><small>الحالة الحالية</small><b>${(STATUS[a.status]||STATUS.pending)[0]}</b></div>
+    </div>
+    <h3>اتخاذ القرار</h3>
+    <label>سبب القرار / الرسالة<textarea id="decisionNote" rows="4" placeholder="اكتب ملاحظاتك للمتقدم..."></textarea></label>
+    <div class="decision-actions">
+      <button class="btn success-btn" data-decision="accepted" data-app-id="${a.id}">قبول الطلب</button>
+      <button class="btn danger-btn" data-decision="rejected" data-app-id="${a.id}">رفض الطلب</button>
+      <button class="btn outline" data-decision="more_info" data-app-id="${a.id}">طلب معلومات إضافية</button>
+    </div>`;
+  showModal("applicationModal");
+}
+$("applicationModalContent").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-decision]");if(!b)return;
+  const id=b.dataset.appId,status=b.dataset.decision,note=$("decisionNote").value.trim();
+  const a=state.applications.find(x=>x.id===id);if(!a)return;
+  const defaults={accepted:"تهانينا، تمت الموافقة على طلبك. سنتواصل معك لاستكمال الإجراءات.",rejected:"نأسف لإبلاغك بأنه لم تتم الموافقة على طلبك لعدم استيفاء الشروط المطلوبة.",more_info:"يرجى تزويدنا بمعلومات إضافية لاستكمال مراجعة طلبك."};
+  const body=note||defaults[status],subject={accepted:"تم قبول طلب التوظيف",rejected:"نتيجة طلب التوظيف",more_info:"مطلوب معلومات إضافية"}[status];
+  try{
+    await updateDoc(doc(db,"applications",id),{status,decisionNote:body,updatedAt:serverTimestamp(),reviewedBy:state.user.uid});
+    await addDoc(collection(db,"messages"),{userId:a.userId,applicationId:id,subject,body,type:status,createdAt:serverTimestamp(),createdBy:state.user.uid});
+    // يضيف المستند إلى مجموعة mail التي تراقبها إضافة Trigger Email عند تفعيلها.
+    await queueEmail(a.email,subject,body);
+    closeModal("applicationModal");toast("تم حفظ القرار وإرسال الرسالة داخل المنصة.");
+  }catch(err){console.error(err);toast("تعذر حفظ القرار. تحقق من الصلاحيات.","error");}
+});
+async function queueEmail(to,subject,body){
+  // لا تنشئ سجل بريد إلا إذا فعّلت إضافة Trigger Email وقواعدها.
+  try{
+    await addDoc(collection(db,"mail"),{
+      to:[to],message:{subject,text:body}
     });
+  }catch(err){
+    console.warn("Email queue unavailable; in-app message was saved.",err);
+  }
+}
 
+// Admin direct messages
+function populateMessageRecipients(){
+  const select=$("messageRecipient");if(!select)return;
+  const current=select.value;
+  select.innerHTML='<option value="">اختر المتقدم</option>'+state.users.filter(u=>u.role!=="admin").map(u=>`<option value="${u.uid}">${escapeHTML(u.name||u.email)} — ${escapeHTML(u.email)}</option>`).join("");
+  select.value=current;
+}
+$("adminMessageForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!state.isAdmin)return;
+  const uid=$("messageRecipient").value,user=state.users.find(u=>u.uid===uid);
+  if(!user){toast("اختر متقدماً صحيحاً.","error");return;}
+  const subject=cleanText("messageSubject"),body=cleanText("messageBody"),type=$("messageType").value;
+  try{
+    await addDoc(collection(db,"messages"),{userId:uid,subject,body,type,createdAt:serverTimestamp(),createdBy:state.user.uid});
+    if($("sendEmailCopy").checked)await queueEmail(user.email,subject,body);
+    $("adminMessageForm").reset();toast("تم إرسال الرسالة إلى حساب المستخدم.");
+  }catch(err){console.error(err);toast("تعذر إرسال الرسالة.","error");}
 });
 
-// =====================================
-// 15. Submit Job Application
-// =====================================
-
-$("applicationForm").addEventListener("submit", async e => {
-
-    e.preventDefault();
-
-    const msg = $("applicationMessage");
-
-    msg.textContent = "جارٍ إرسال الطلب...";
-
-    msg.className = "message";
-
-    try {
-
-        if (!currentUser || !currentProfile) {
-            throw new Error("يجب تسجيل الدخول أولاً.");
-        }
-
-        if (isAdminUser()) {
-            throw new Error("حساب المدير لا يقدم طلبات توظيف.");
-        }
-
-        const data = {
-
-            userId: currentUser.uid,
-
-            applicantName: currentProfile.name,
-
-            email: currentProfile.email,
-
-            phone: currentProfile.phone || "",
-
-            country: $("country").value,
-
-            category: $("category").value,
-
-            jobTitle: $("jobTitle").value,
-
-            qualification: $("qualification").value,
-
-            specialty: $("specialty").value.trim(),
-
-            experience: Number(
-                $("experience").value || 0
-            ),
-
-            cvUrl: $("cvUrl").value.trim(),
-
-            skills: $("skills").value.trim(),
-
-            coverLetter: $("coverLetter").value.trim(),
-
-            status: "قيد المراجعة",
-
-            createdAt: serverTimestamp(),
-
-            updatedAt: serverTimestamp()
-
-        };
-
-        await addDoc(
-            collection(db, "applications"),
-            data
-        );
-
-        $("applicationForm").reset();
-
-        $("jobTitle").disabled = true;
-
-        msg.textContent =
-            "تم إرسال طلبك بنجاح. يمكنك متابعة حالته من صفحة طلباتي.";
-
-        msg.className = "message success";
-
-    } catch (err) {
-
-        msg.textContent =
-            "تعذر إرسال الطلب: " + firebaseError(err);
-
-    }
-
-});
-
-// =====================================
-// 16. Load My Applications
-// =====================================
-
-async function loadMyApplications() {
-
-    try {
-
-        if (!currentUser || isAdminUser()) return;
-
-        const q = query(
-            collection(db, "applications"),
-            where("userId", "==", currentUser.uid)
-        );
-
-        const snap = await getDocs(q);
-
-        const rows = snap.docs.map(d => ({
-            id: d.id,
-            ...d.data()
-        })).sort((a, b) =>
-            (b.createdAt?.seconds || 0) -
-            (a.createdAt?.seconds || 0)
-        );
-
-        $("myApplications").innerHTML = rows.length
-
-            ? `
-            <table>
-                <thead>
-                    <tr>
-                        <th>الوظيفة</th>
-                        <th>الدولة</th>
-                        <th>تاريخ التقديم</th>
-                        <th>الحالة</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    ${rows.map(a => `
-
-                        <tr>
-
-                            <td>
-                                <b>${esc(a.jobTitle)}</b>
-                                <br>
-                                <small>${esc(a.category)}</small>
-                            </td>
-
-                            <td>${esc(a.country)}</td>
-
-                            <td>${dateOf(a.createdAt)}</td>
-
-                            <td>
-                                <span class="status ${statusClass(a.status)}">
-                                    ${esc(a.status)}
-                                </span>
-                            </td>
-
-                        </tr>
-
-                    `).join("")}
-
-                </tbody>
-
-            </table>
-            `
-
-            : '<div class="empty">لم تقم بإرسال أي طلب حتى الآن.</div>';
-
-    } catch (e) {
-
-        $("myApplications").textContent =
-            "تعذر تحميل الطلبات: " + firebaseError(e);
-
-    }
-
+// Dashboard
+function updateDashboardStats(){
+  if(!state.isAdmin)return;
+  $("statJobs").textContent=state.jobs.filter(j=>j.status==="open").length;
+  $("statApplications").textContent=state.applications.length;
+  $("statPending").textContent=state.applications.filter(a=>a.status==="pending").length;
+  $("statAccepted").textContent=state.applications.filter(a=>a.status==="accepted").length;
+}
+function renderDashboard(){
+  if(!state.isAdmin)return;
+  updateDashboardStats();
+  const latest=state.applications.slice(0,5);
+  $("recentApplications").innerHTML=latest.length?`<div class="table-wrap"><table><thead><tr><th>المتقدم</th><th>الوظيفة</th><th>الحالة</th></tr></thead><tbody>${latest.map(a=>`<tr><td>${escapeHTML(a.applicantName)}</td><td>${escapeHTML(a.jobTitle)}</td><td>${statusHTML(a.status)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">لا توجد طلبات حتى الآن.</div>';
 }
 
-// =====================================
-// 17. Load Admin Applications
-// =====================================
-
-async function loadAdminApplications() {
-
-    try {
-
-        if (!isAdminUser()) {
-            throw new Error("غير مصرح بعرض جميع الطلبات.");
-        }
-
-        const snap = await getDocs(
-            query(
-                collection(db, "applications"),
-                orderBy("createdAt", "desc")
-            )
-        );
-
-        allAdminApps = snap.docs.map(d => ({
-            id: d.id,
-            ...d.data()
-        }));
-
-        renderAdminApps();
-
-    } catch (e) {
-
-        $("adminApplications").textContent =
-            "تعذر تحميل البيانات. تحقق من قواعد Firestore والفهارس: " +
-            firebaseError(e);
-
-    }
-
-}
-
-// =====================================
-// 18. Render Admin Applications
-// =====================================
-
-function renderAdminApps() {
-
-    if (!isAdminUser()) return;
-
-    const s = $("adminSearch").value.trim().toLowerCase();
-
-    const f = $("statusFilter").value;
-
-    const rows = allAdminApps.filter(a =>
-
-        (!f || a.status === f) &&
-
-        [
-            a.applicantName,
-            a.email,
-            a.jobTitle,
-            a.country
-        ].some(v =>
-            String(v || "").toLowerCase().includes(s)
-        )
-
-    );
-
-    $("totalCount").textContent =
-        allAdminApps.length;
-
-    $("pendingCount").textContent =
-        allAdminApps.filter(
-            a => a.status === "قيد المراجعة"
-        ).length;
-
-    $("acceptedCount").textContent =
-        allAdminApps.filter(
-            a => a.status === "مقبول"
-        ).length;
-
-    $("rejectedCount").textContent =
-        allAdminApps.filter(
-            a => a.status === "مرفوض"
-        ).length;
-
-    $("adminApplications").innerHTML = rows.length
-
-        ? `
-        <table>
-
-            <thead>
-                <tr>
-                    <th>المتقدم</th>
-                    <th>الوظيفة</th>
-                    <th>الدولة</th>
-                    <th>المؤهل</th>
-                    <th>الحالة</th>
-                    <th>التفاصيل</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                ${rows.map(a => `
-
-                    <tr>
-
-                        <td>
-                            <b>${esc(a.applicantName)}</b>
-                            <br>
-                            <small>${esc(a.email)}</small>
-                        </td>
-
-                        <td>${esc(a.jobTitle)}</td>
-
-                        <td>${esc(a.country)}</td>
-
-                        <td>${esc(a.qualification)}</td>
-
-                        <td>
-                            <span class="status ${statusClass(a.status)}">
-                                ${esc(a.status)}
-                            </span>
-                        </td>
-
-                        <td>
-                            <button
-                                class="table-action"
-                                data-detail="${esc(a.id)}">
-                                عرض الطلب
-                            </button>
-                        </td>
-
-                    </tr>
-
-                `).join("")}
-
-            </tbody>
-
-        </table>
-        `
-
-        : '<div class="empty">لا توجد طلبات مطابقة.</div>';
-
-    $("adminApplications")
-        .querySelectorAll("[data-detail]")
-        .forEach(b => {
-
-            b.onclick = () => {
-
-                showApplicationDetail(
-                    allAdminApps.find(
-                        a => a.id === b.dataset.detail
-                    )
-                );
-
-            };
-
-        });
-
-}
-
-$("adminSearch").addEventListener(
-    "input",
-    renderAdminApps
-);
-
-$("statusFilter").addEventListener(
-    "change",
-    renderAdminApps
-);
-
-$("refreshAdmin").onclick =
-    loadAdminApplications;
-
-// =====================================
-// 19. Application Details
-// =====================================
-
-function showApplicationDetail(a) {
-
-    if (!isAdminUser() || !a) return;
-
-    const fields = [
-
-        ["الاسم", a.applicantName],
-
-        ["البريد", a.email],
-
-        ["الهاتف", a.phone],
-
-        ["الدولة", a.country],
-
-        ["القسم", a.category],
-
-        ["الوظيفة", a.jobTitle],
-
-        ["المؤهل", a.qualification],
-
-        ["التخصص", a.specialty],
-
-        ["الخبرة", `${a.experience || 0} سنة`],
-
-        ["المهارات", a.skills],
-
-        ["خطاب التقديم", a.coverLetter],
-
-        ["السيرة الذاتية", a.cvUrl]
-
-    ];
-
-    $("modalContent").innerHTML = `
-
-        <h2>تفاصيل طلب التوظيف</h2>
-
-        <div class="detail-grid">
-
-            ${fields.map(([k, v]) => `
-
-                <div class="detail-box">
-
-                    <small>${esc(k)}</small>
-
-                    <b>${esc(v || "—")}</b>
-
-                </div>
-
-            `).join("")}
-
-        </div>
-
-        <div class="form-grid" style="margin-top:18px">
-
-            <label class="span-2">
-
-                تحديث حالة الطلب
-
-                <select id="detailStatus">
-
-                    ${[
-                        "قيد المراجعة",
-                        "مقبول",
-                        "مرفوض",
-                        "مطلوب معلومات إضافية"
-                    ].map(x => `
-
-                        <option ${a.status === x ? "selected" : ""}>
-                            ${x}
-                        </option>
-
-                    `).join("")}
-
-                </select>
-
-            </label>
-
-            <div class="span-2 form-actions">
-
-                <button class="btn outline" id="quickMessage">
-                    إرسال رسالة للمتقدم
-                </button>
-
-                <button class="btn primary" id="saveStatus">
-                    حفظ الحالة
-                </button>
-
-            </div>
-
-        </div>
-
-        <p id="detailResult" class="message"></p>
-
-    `;
-
-    $("modal").classList.remove("hidden");
-
-    // Update Application Status
-
-    $("saveStatus").onclick = async () => {
-
-        try {
-
-            if (!isAdminUser()) {
-                throw new Error("غير مصرح بتعديل الطلب.");
-            }
-
-            const status = $("detailStatus").value;
-
-            await updateDoc(
-                doc(db, "applications", a.id),
-                {
-                    status,
-                    updatedAt: serverTimestamp()
-                }
-            );
-
-            $("detailResult").textContent =
-                "تم تحديث حالة الطلب.";
-
-            $("detailResult").className =
-                "message success";
-
-            await loadAdminApplications();
-
-        } catch (e) {
-
-            $("detailResult").textContent =
-                firebaseError(e);
-
-        }
-
-    };
-
-    // Send Message to Applicant
-
-    $("quickMessage").onclick = () => {
-
-        if (!isAdminUser()) return;
-
-        $("modal").classList.add("hidden");
-
-        showPage("adminMessagesPage");
-
-        $("messageUser").value = a.userId;
-
-        $("messageSubject").value =
-            "تحديث بخصوص طلب التوظيف";
-
-    };
-
-}
-
-// =====================================
-// 20. Close Modal
-// =====================================
-
-$("closeModal").onclick = () => {
-
-    $("modal").classList.add("hidden");
-
-};
-
-$("modal").addEventListener("click", e => {
-
-    if (e.target === $("modal")) {
-
-        $("modal").classList.add("hidden");
-
-    }
-
-});
-
-// =====================================
-// 21. Populate Admin Message Users
-// =====================================
-
-async function populateMessageUsers() {
-
-    try {
-
-        if (!isAdminUser()) {
-            throw new Error("غير مصرح بعرض المستخدمين.");
-        }
-
-        const snap = await getDocs(
-            collection(db, "users")
-        );
-
-        const users = snap.docs
-            .map(d => ({
-                id: d.id,
-                ...d.data()
-            }))
-            .filter(u => u.role !== "admin");
-
-        $("messageUser").innerHTML =
-
-            '<option value="">اختر المتقدم</option>' +
-
-            users.map(u => `
-
-                <option value="${esc(u.id)}">
-                    ${esc(u.name)} — ${esc(u.email)}
-                </option>
-
-            `).join("");
-
-    } catch (e) {
-
-        $("adminMessageResult").textContent =
-            firebaseError(e);
-
-    }
-
-}
-
-// =====================================
-// 22. Admin Send Message
-// =====================================
-
-$("adminMessageForm").addEventListener("submit", async e => {
-
-    e.preventDefault();
-
-    const out = $("adminMessageResult");
-
-    try {
-
-        if (!isAdminUser()) {
-
-            throw new Error("غير مصرح بإرسال الرسائل.");
-
-        }
-
-        const userId = $("messageUser").value;
-
-        if (!userId) {
-            throw new Error("يرجى اختيار المتقدم.");
-        }
-
-        await addDoc(
-            collection(db, "messages"),
-            {
-
-                userId: userId,
-
-                subject: $("messageSubject").value.trim(),
-
-                body: $("messageBody").value.trim(),
-
-                from: "admin",
-
-                createdAt: serverTimestamp(),
-
-                read: false
-
-            }
-        );
-
-        out.textContent =
-            "تم إرسال الرسالة بنجاح.";
-
-        out.className =
-            "message success";
-
-        $("adminMessageForm").reset();
-
-    } catch (err) {
-
-        out.textContent =
-            "تعذر إرسال الرسالة: " + firebaseError(err);
-
-        out.className = "message";
-
-    }
-
-});
-
-// =====================================
-// 23. Listen to Messages
-// =====================================
-
-function listenMessages(admin) {
-
-    if (stopMessages) {
-
-        stopMessages();
-
-        stopMessages = null;
-
-    }
-
-    if (admin || !currentUser) return;
-
-    const q = query(
-        collection(db, "messages"),
-        where("userId", "==", currentUser.uid)
-    );
-
-    stopMessages = onSnapshot(
-        q,
-
-        snap => {
-
-            const unread = snap.docs.filter(
-                d => !d.data().read
-            ).length;
-
-            $("unreadBadge").textContent = unread;
-
-            $("unreadBadge").classList.toggle(
-                "hidden",
-                !unread
-            );
-
-        },
-
-        error => {
-
-            console.error("Messages Listener:", error);
-
-        }
-    );
-
-}
-
-// =====================================
-// 24. Load User Messages
-// =====================================
-
-async function loadUserMessages() {
-
-    try {
-
-        if (!currentUser || isAdminUser()) return;
-
-        const snap = await getDocs(
-
-            query(
-                collection(db, "messages"),
-                where("userId", "==", currentUser.uid)
-            )
-
-        );
-
-        const msgs = snap.docs.map(d => ({
-            id: d.id,
-            ...d.data()
-        })).sort((a, b) =>
-
-            (b.createdAt?.seconds || 0) -
-            (a.createdAt?.seconds || 0)
-
-        );
-
-        $("userMessages").innerHTML = msgs.length
-
-            ? msgs.map(m => `
-
-                <article class="message-item">
-
-                    <h3>${esc(m.subject)}</h3>
-
-                    <p>${esc(m.body)}</p>
-
-                    <small>${dateOf(m.createdAt)}</small>
-
-                </article>
-
-            `).join("")
-
-            : '<div class="empty">لا توجد رسائل حالياً.</div>';
-
-        // Mark Messages as Read
-
-        for (const m of msgs.filter(x => !x.read)) {
-
-            await updateDoc(
-                doc(db, "messages", m.id),
-                {
-                    read: true
-                }
-            );
-
-        }
-
-    } catch (e) {
-
-        $("userMessages").textContent =
-            "تعذر تحميل الرسائل: " + firebaseError(e);
-
-    }
-
-}
+// Navigation
+document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>goTo(b.dataset.page)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>goTo(b.dataset.goto)));
+document.querySelectorAll("[data-close-modal]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.closeModal)));
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.add("hidden");}));
