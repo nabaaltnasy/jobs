@@ -1,11 +1,4 @@
-
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
-
-import { getAuth } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
-
-import { getFirestore } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
-
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyDvcuy6c8iMCcohieKZmcMKzjPNoiXqcYA",
     authDomain: "jobs-c5cc1.firebaseapp.com",
     projectId: "jobs-c5cc1",
@@ -15,9 +8,4 @@ const firebaseConfig = {
     measurementId: "G-KE46G0M4V4"
 
 };
-
-
-// ضع UID حساب المدير الحقيقي
-const ADMIN_UID = "kZVS7ZAD5bQwjr8nsjVZkoOw6li2";
-
-export { firebaseConfig, ADMIN_UID };
+export const ADMIN_UID="kZVS7ZAD5bQwjr8nsjVZkoOw6li2";
