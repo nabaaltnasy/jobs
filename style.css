@@ -744,4 +744,7 @@ footer{
 
     .auth-card{padding:22px}
 }
- 
+input[type="search"]{
+border:none; 
+width: 50px; 
+} 
