@@ -133,7 +133,8 @@ button{cursor:pointer}
 .filters input,
 .filters select{
     width:100%;
-    border:1px solid #e4d9ce;
+border:none; 
+    border-bottom:1px solid #e4d9ce;
     border-radius:10px;
     background:#fff;
     padding:12px 13px;
