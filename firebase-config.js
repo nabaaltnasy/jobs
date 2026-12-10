@@ -1,9 +1,11 @@
-// 1) أنشئ مشروعاً في Firebase Console ثم أضف تطبيق Web.
-// 2) انسخ إعدادات Firebase من Project settings > Your apps.
-// 3) ضع UID حساب المدير في ADMIN_UID بعد إنشاء حساب المدير مرة واحدة.
-// لا تضع مفاتيح سرية خاصة بخدمات الخادم في هذا الملف.
 
-export const firebaseConfig = {
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
+
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
+
+import { getFirestore } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
+
+const firebaseConfig = {
   apiKey: "AIzaSyDvcuy6c8iMCcohieKZmcMKzjPNoiXqcYA",
     authDomain: "jobs-c5cc1.firebaseapp.com",
     projectId: "jobs-c5cc1",
@@ -15,5 +17,7 @@ export const firebaseConfig = {
 };
 
 
-// ضع UID حساب المدير الفعلي هنا. هذا ليس بديلاً عن Firestore Security Rules.
-export const ADMIN_UID = "kZVS7ZAD5bQwjr8nsjVZkoOw6li2";
+// ضع UID حساب المدير الحقيقي
+const ADMIN_UID = "kZVS7ZAD5bQwjr8nsjVZkoOw6li2";
+
+export { firebaseConfig, ADMIN_UID };
