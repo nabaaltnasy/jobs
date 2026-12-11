@@ -1,20 +1,1244 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2457d6"><meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>منصة طلاب جامعة كردفان</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=2.0.0"></head><body>
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#79502f">
+
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<title>منصة طلاب جامعة كردفان</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- تحديث إصدار CSS -->
+<link rel="stylesheet" href="style.css?v=3.0.0">
+
+<!-- الحركات الجديدة -->
+<style>
+
+/* =========================
+   DASHBOARD ANIMATION PRO
+========================= */
+
+:root {
+    --primary:#79502f;
+    --primary-dark:#59391f;
+    --bg:#f5eee7;
+    --line:#e9dfd5;
+    --motion:cubic-bezier(.22,.61,.36,1);
+}
+
+* {
+    box-sizing:border-box;
+}
+
+html {
+    scroll-behavior:smooth;
+}
+
+body {
+    font-family:'Cairo',sans-serif;
+}
+
+/* دخول التطبيق */
+
+#appView:not(.hidden) {
+    animation:dashboardOpen .7s var(--motion) both;
+}
+
+@keyframes dashboardOpen {
+    from {
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* القائمة الجانبية */
+
+.sidebar {
+    box-shadow:-8px 0 30px rgba(65,43,25,.05);
+    transition:all .35s ease;
+    animation:sidebarOpen .7s ease both;
+}
+
+@keyframes sidebarOpen {
+    from {
+        opacity:0;
+        transform:translateX(35px);
+    }
+    to {
+        opacity:1;
+        transform:translateX(0);
+    }
+}
+
+.side-brand {
+    animation:fadeDown .6s ease both;
+}
+
+.profile-mini {
+    animation:fadeDown .8s ease both;
+}
+
+@keyframes fadeDown {
+    from {
+        opacity:0;
+        transform:translateY(-15px);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* روابط القائمة */
+
+.nav-link {
+    position:relative;
+    overflow:hidden;
+    transition:all .3s ease;
+}
+
+.nav-link:hover {
+    background:#f3e8dc;
+    transform:translateX(-5px);
+}
+
+.nav-link.active {
+    background:#f3e8dc;
+    color:#79502f;
+    font-weight:800;
+}
+
+.nav-link::after {
+    content:"";
+    position:absolute;
+    right:0;
+    top:15%;
+    width:3px;
+    height:70%;
+    border-radius:10px;
+    background:#79502f;
+    transform:scaleY(0);
+    transition:transform .3s ease;
+}
+
+.nav-link.active::after {
+    transform:scaleY(1);
+}
+
+/* الشريط العلوي */
+
+.topbar {
+    animation:fadeDown .7s ease both;
+}
+
+.topbar h1 {
+    transition:all .3s ease;
+}
+
+/* الصفحات والانتقال بينها */
+
+.page:not(.hidden) {
+    animation:pageEnter .55s var(--motion) both;
+}
+
+@keyframes pageEnter {
+    from {
+        opacity:0;
+        transform:translateY(25px);
+        filter:blur(3px);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0);
+        filter:blur(0);
+    }
+}
+
+/* بطاقة الترحيب */
+
+.welcome-card {
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(
+        120deg,
+        #59391f,
+        #79502f,
+        #a4774e,
+        #59391f
+    );
+    background-size:300% 300%;
+    animation:
+        gradientMove 9s ease infinite,
+        cardEnter .8s ease both;
+    box-shadow:0 12px 30px rgba(89,57,31,.13);
+}
+
+@keyframes gradientMove {
+    0% {
+        background-position:0% 50%;
+    }
+    50% {
+        background-position:100% 50%;
+    }
+    100% {
+        background-position:0% 50%;
+    }
+}
+
+.welcome-card::after {
+    content:"";
+    position:absolute;
+    width:180px;
+    height:180px;
+    left:-50px;
+    top:-70px;
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:50%;
+    animation:circleMove 7s ease-in-out infinite;
+    pointer-events:none;
+}
+
+@keyframes circleMove {
+    0%,100% {
+        transform:translateY(0) rotate(0);
+    }
+    50% {
+        transform:translateY(25px) rotate(30deg);
+    }
+}
+
+.welcome-card b {
+    display:inline-block;
+    animation:floatIcon 3s ease-in-out infinite;
+}
+
+@keyframes floatIcon {
+    0%,100% {
+        transform:translateY(0);
+    }
+    50% {
+        transform:translateY(-12px);
+    }
+}
+
+/* الإحصائيات */
+
+.stats-grid {
+    gap:16px;
+}
+
+.stat-card {
+    position:relative;
+    overflow:hidden;
+    border-radius:17px;
+    animation:cardEnter .7s ease both;
+    transition:transform .3s ease,box-shadow .3s ease;
+}
+
+.stat-card:nth-child(1) {
+    animation-delay:.1s;
+}
+
+.stat-card:nth-child(2) {
+    animation-delay:.2s;
+}
+
+.stat-card:nth-child(3) {
+    animation-delay:.3s;
+}
+
+.stat-card:nth-child(4) {
+    animation-delay:.4s;
+}
+
+.stat-card:hover {
+    transform:translateY(-8px);
+    box-shadow:0 15px 30px rgba(89,57,31,.13);
+}
+
+.stat-card b {
+    font-size:30px;
+    color:#79502f;
+}
+
+@keyframes cardEnter {
+    from {
+        opacity:0;
+        transform:translateY(25px) scale(.96);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+/* بطاقات الوظائف */
+
+.jobs-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+}
+
+.jobs-grid > * {
+    animation:jobEnter .6s ease both;
+    transition:transform .3s ease,box-shadow .3s ease;
+}
+
+.jobs-grid > *:hover {
+    transform:translateY(-7px);
+    box-shadow:0 15px 30px rgba(89,57,31,.12);
+}
+
+@keyframes jobEnter {
+    from {
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* البحث */
+
+.search-grid {
+    display:grid;
+    grid-template-columns:1fr 220px auto;
+    gap:12px;
+}
+
+.search-grid input,
+.search-grid select {
+    min-height:48px;
+    border:1px solid #e9dfd5;
+    border-radius:12px;
+    padding:12px;
+    background:#fff;
+    outline:none;
+    transition:all .3s ease;
+}
+
+.search-grid input:focus,
+.search-grid select:focus {
+    border-color:#79502f;
+    box-shadow:0 0 0 4px rgba(121,80,47,.1);
+}
+
+/* اللوحات */
+
+.panel {
+    transition:box-shadow .3s ease;
+}
+
+.panel:hover {
+    box-shadow:0 10px 30px rgba(89,57,31,.07);
+}
+
+/* الأزرار */
+
+.btn {
+    transition:all .25s ease;
+}
+
+.btn:hover {
+    transform:translateY(-3px);
+    box-shadow:0 8px 18px rgba(89,57,31,.15);
+}
+
+.btn:active {
+    transform:scale(.96);
+}
+
+/* النماذج */
+
+.auth-card {
+    animation:cardEnter .8s ease both;
+}
+
+.auth-brand {
+    animation:fadeDown .8s ease both;
+}
+
+/* الجداول */
+
+tbody tr {
+    transition:background .25s ease;
+}
+
+tbody tr:hover {
+    background:#faf3eb;
+}
+
+/* الرسائل */
+
+.message-item {
+    animation:jobEnter .5s ease both;
+    transition:transform .3s ease;
+}
+
+.message-item:hover {
+    transform:translateX(-5px);
+}
+
+/* النوافذ */
+
+.modal:not(.hidden) {
+    animation:modalFade .3s ease both;
+}
+
+.modal:not(.hidden) .modal-card {
+    animation:modalScale .4s var(--motion) both;
+}
+
+@keyframes modalFade {
+    from {opacity:0;}
+    to {opacity:1;}
+}
+
+@keyframes modalScale {
+    from {
+        opacity:0;
+        transform:scale(.93) translateY(20px);
+    }
+    to {
+        opacity:1;
+        transform:scale(1) translateY(0);
+    }
+}
+
+/* التمرير */
+
+::-webkit-scrollbar {
+    width:7px;
+}
+
+::-webkit-scrollbar-thumb {
+    background:#b99a7b;
+    border-radius:20px;
+}
+
+/* الهواتف */
+
+@media(max-width:650px) {
+
+    .jobs-grid {
+        grid-template-columns:1fr;
+    }
+
+    .search-grid {
+        grid-template-columns:1fr;
+    }
+
+    .stat-card:hover {
+        transform:translateY(-3px);
+    }
+
+    .welcome-card {
+        min-height:145px;
+    }
+
+    .nav-link:hover {
+        transform:translateY(-2px);
+    }
+
+}
+
+/* تقليل الحركة */
+
+@media(prefers-reduced-motion:reduce) {
+    *,
+    *::before,
+    *::after {
+        animation:none !important;
+        transition:none !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
 <div id="toast" class="toast hidden"></div>
-<section id="authView" class="auth-shell"><div class="auth-brand"><p class="eyebrow">بوابتك إلى التقديم الوظائف</p><h1>منصة <span>طلاب جامعة كردفان</span></h1><p>ابحث عن الوظائف المناسبة لمؤهلاتك في دول مختلفة، وقدّم طلبك وتابع حالته إلكترونياً.</p><div class="brand-points"><div>✓ وظائف ودول متعددة في مكان واحد</div><div>✓ تفاصيل واضحة للراتب وشروط التقديم</div><div>✓ متابعة حالة الطلب واستلام إشعارات القرار</div></div></div><div class="auth-card"><div class="tabs"><button class="tab active" data-auth-tab="login">تسجيل الدخول</button><button class="tab" data-auth-tab="register">حساب جديد</button></div>
-<form id="loginForm" class="auth-form"><h2>مرحباً بعودتك</h2><p class="muted">أدخل بياناتك للوصول إلى حسابك.</p><label>البريد الإلكتروني<input id="loginEmail" type="email" required></label><label>كلمة المرور<input id="loginPassword" type="password" required minlength="6"></label><button class="btn primary full">دخول</button><button id="forgotPassword" type="button" class="text-btn full" style="background:none; border: none;">نسيت كلمة المرور؟</button><p id="loginMessage" class="message"></p></form>
-<form id="registerForm" class="auth-form hidden"><h2>إنشاء حساب جديد</h2><p class="muted">أنشئ حساباً للتقديم ومتابعة طلباتك.</p><label>الاسم الكامل<input id="registerName" required maxlength="100"></label><label>رقم الهاتف<input id="registerPhone" type="tel" required maxlength="30"></label><label>البريد الإلكتروني<input id="registerEmail" type="email" required></label><label>كلمة المرور<input id="registerPassword" type="password" required minlength="6"></label><button class="btn primary full">إنشاء الحساب</button><p id="registerMessage" class="message"></p></form></div></section>
-<section id="appView" class="app hidden"><aside class="sidebar"><div class="side-brand"><b>طلاب جامعة كردفان</b><small>منصة التوظيف</small></div><div class="profile-mini"><div class="avatar" id="profileAvatar">م</div><div><b id="profileName">المستخدم</b><small id="profileRole">متقدم</small></div></div>
-<nav id="userNav" class="nav"><button class="nav-link active" data-page="searchPage">⌕ البحث عن وظيفة</button><button class="nav-link" data-page="myApplicationsPage">▤ طلباتي <i id="myAppCount">0</i></button><button class="nav-link" data-page="userMessagesPage">✉ رسائلي</button><button class="nav-link" data-page="profilePage">◉ حسابي</button></nav>
-<nav id="adminNav" class="nav hidden"><button class="nav-link active" data-page="adminDashboardPage">▦ لوحة التحكم</button><button class="nav-link" data-page="manageJobsPage">▣ إدارة الوظائف</button><button class="nav-link" data-page="manageCountriesPage">◎ إدارة الدول</button><button class="nav-link" data-page="adminApplicationsPage">▤ طلبات التقديم <i id="pendingCount">0</i></button><button class="nav-link" data-page="adminMessagesPage">✉ إرسال رسالة</button></nav><button id="logoutBtn" class="logout">↪ تسجيل الخروج</button></aside>
-<main class="main"><header class="topbar"><div><span class="eyebrow">منصة فرص العمل الدولية</span><h1 id="pageTitle">البحث عن وظيفة</h1></div><div class="top-user">● متصل الآن</div></header>
-<section id="searchPage" class="page"><div class="welcome-card"><div><span class="eyebrow">مستقبلك المهني يبدأ هنا</span><h2>اكتشف فرصتك القادمة</h2><p>ابحث باسم الوظيفة أو اختر الدولة المناسبة لك.</p></div><b>✦</b></div><div class="panel"><div class="search-grid"><input id="jobSearchInput" type="search" placeholder="أبحث هنا"><select id="jobCountryFilter"><option value="">كل الدول</option></select><button id="searchJobsBtn" class="btn primary" style="display:none;">بحث</button></div></div><div class="section-heading"><h2>الوظائف المتاحة</h2><p id="jobsResultCount">جاري تحميل الوظائف...</p></div><div id="jobsGrid" class="jobs-grid"></div></section>
-<section id="myApplicationsPage" class="page hidden"><div class="panel"><h2>طلباتي</h2><div id="myApplicationsList"></div></div></section><section id="userMessagesPage" class="page hidden"><div class="panel"><h2>رسائلي</h2><div id="userMessagesList" class="message-list"></div></div></section>
-<section id="profilePage" class="page hidden"><div class="panel"><h2>بيانات الحساب</h2><form id="profileForm" class="form-grid"><label>الاسم الكامل<input id="profileEditName" required></label><label>رقم الهاتف<input id="profileEditPhone" required></label><label class="span-2">البريد الإلكتروني<input id="profileEditEmail" disabled></label><button class="btn primary">حفظ التعديلات</button></form></div></section>
-<section id="adminDashboardPage" class="page hidden"><div class="welcome-card"><div><h2>مرحباً بك، مدير النظام</h2><p>تابع الوظائف وطلبات المتقدمين.</p></div></div><div class="stats-grid"><div class="stat-card">الوظائف المنشورة<b id="statJobs">0</b></div><div class="stat-card">إجمالي الطلبات<b id="statApplications">0</b></div><div class="stat-card">قيد المراجعة<b id="statPending">0</b></div><div class="stat-card">المقبولون<b id="statAccepted">0</b></div></div><div class="panel"><h2>أحدث الطلبات</h2><button class="btn outline" data-goto="adminApplicationsPage">عرض الكل</button><div id="recentApplications"></div></div></section>
-<section id="manageJobsPage" class="page hidden"><div class="panel"><h2 id="jobFormTitle">إضافة وظيفة جديدة</h2><form id="jobForm" class="form-grid"><input type="hidden" id="editJobId"><label>اسم الوظيفة<input id="jobTitle" required></label><label>الدولة<select id="jobCountry" required></select></label><label>الراتب<input id="jobSalary" type="number" min="0" required></label><label>العملة<select id="jobCurrency"><option>USD</option><option>SAR</option><option>AED</option><option>EUR</option><option>GBP</option><option>SDG</option></select></label><label>فترة الراتب<select id="salaryPeriod"><option>شهرياً</option><option>أسبوعياً</option><option>سنوياً</option></select></label><label>المؤهل الأكاديمي<input id="jobQualification"></label><label>سنوات الخبرة<input id="jobExperience" type="number" min="0" value="0"></label><label>آخر موعد<input id="jobDeadline" type="date"></label><label class="span-2">وصف الوظيفة<textarea id="jobDescription" required></textarea></label><label class="span-2">المهارات<input id="jobSkills"></label><label class="span-2">الشروط<textarea id="jobRequirements"></textarea></label><label>الحالة<select id="jobStatus"><option value="open">متاحة</option><option value="closed">مغلقة</option></select></label><button class="btn primary" id="saveJobBtn">حفظ الوظيفة</button><button class="btn outline hidden" id="cancelJobEdit" type="button">إلغاء التعديل</button></form></div><div class="panel"><h2>الوظائف المسجلة</h2><div id="adminJobsList"></div></div></section>
-<section id="manageCountriesPage" class="page hidden"><div class="panel"><h2>إضافة دولة</h2><form id="countryForm" class="inline-form"><input id="countryName" required placeholder="اسم الدولة"><button class="btn primary">إضافة الدولة</button></form></div><div class="panel"><h2>الدول المتاحة</h2><div id="countriesList" class="chips-list"></div></div></section>
-<section id="adminApplicationsPage" class="page hidden"><div class="panel"><h2>طلبات التقديم</h2><div class="filters"><input id="applicationSearch" placeholder="بحث بالاسم أو الوظيفة أو البريد"><select id="applicationStatusFilter"><option value="">كل الحالات</option><option value="pending">قيد المراجعة</option><option value="accepted">مقبول</option><option value="rejected">مرفوض</option><option value="more_info">مطلوب معلومات إضافية</option></select></div><div id="adminApplicationsList"></div></div></section>
-<section id="adminMessagesPage" class="page hidden"><div class="panel"><h2>إرسال رسالة إلى متقدم</h2><form id="adminMessageForm" class="form-grid"><label class="span-2">المتقدم<select id="messageRecipient" required></select></label><label>نوع الرسالة<select id="messageType"><option value="general">رسالة عامة</option><option value="accepted">قبول</option><option value="rejected">رفض</option><option value="more_info">معلومات إضافية</option></select></label><label>عنوان الرسالة<input id="messageSubject" required></label><label class="span-2">نص الرسالة<textarea id="messageBody" required></textarea></label><button class="btn primary">إرسال الرسالة</button></form></div></section></main></section>
-<div id="jobModal" class="modal hidden"><div class="modal-card"><button class="modal-close" data-close-modal="jobModal">×</button><div id="jobModalContent"></div></div></div><div id="applicationModal" class="modal hidden"><div class="modal-card"><button class="modal-close" data-close-modal="applicationModal">×</button><div id="applicationModalContent"></div></div></div>
-<div id="submittedView" class="submitted-view hidden"><div class="submitted-card"><h1>تم التقديم للوظيفة بنجاح</h1><p>تم استلام طلبك وإرساله إلى مدير النظام للمراجعة.</p><span class="status pending">قيد المراجعة</span><p>ستصلك رسالة عند اتخاذ القرار.</p><button id="backAfterSubmit" class="btn primary">العودة إلى المنصة</button></div></div>
-<script type="module" src="app.js?v=2.0.0"></script></body></html>
+
+<!-- تسجيل الدخول -->
+
+<section id="authView" class="auth-shell">
+
+    <div class="auth-brand">
+
+        <p class="eyebrow">بوابتك إلى التقديم للوظائف</p>
+
+        <h1>منصة <span>طلاب جامعة كردفان</span></h1>
+
+        <p>
+            ابحث عن الوظائف المناسبة لمؤهلاتك في دول مختلفة،
+            وقدّم طلبك وتابع حالته إلكترونياً.
+        </p>
+
+        <div class="brand-points">
+            <div>✓ وظائف ودول متعددة في مكان واحد</div>
+            <div>✓ تفاصيل واضحة للراتب وشروط التقديم</div>
+            <div>✓ متابعة حالة الطلب واستلام إشعارات القرار</div>
+        </div>
+
+    </div>
+
+    <div class="auth-card">
+
+        <div class="tabs">
+
+            <button class="tab active" data-auth-tab="login">
+                تسجيل الدخول
+            </button>
+
+            <button class="tab" data-auth-tab="register">
+                حساب جديد
+            </button>
+
+        </div>
+
+        <form id="loginForm" class="auth-form">
+
+            <h2>مرحباً بعودتك</h2>
+
+            <p class="muted">أدخل بياناتك للوصول إلى حسابك.</p>
+
+            <label>
+                البريد الإلكتروني
+                <input id="loginEmail" type="email" required>
+            </label>
+
+            <label>
+                كلمة المرور
+                <input id="loginPassword" type="password" required minlength="6">
+            </label>
+
+            <button class="btn primary full">دخول</button>
+
+            <button id="forgotPassword" type="button"
+                class="text-btn full"
+                style="background:none;border:none;">
+                نسيت كلمة المرور؟
+            </button>
+
+            <p id="loginMessage" class="message"></p>
+
+        </form>
+
+        <form id="registerForm" class="auth-form hidden">
+
+            <h2>إنشاء حساب جديد</h2>
+
+            <p class="muted">أنشئ حساباً للتقديم ومتابعة طلباتك.</p>
+
+            <label>
+                الاسم الكامل
+                <input id="registerName" required maxlength="100">
+            </label>
+
+            <label>
+                رقم الهاتف
+                <input id="registerPhone" type="tel" required maxlength="30">
+            </label>
+
+            <label>
+                البريد الإلكتروني
+                <input id="registerEmail" type="email" required>
+            </label>
+
+            <label>
+                كلمة المرور
+                <input id="registerPassword" type="password" required minlength="6">
+            </label>
+
+            <button class="btn primary full">إنشاء الحساب</button>
+
+            <p id="registerMessage" class="message"></p>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- التطبيق -->
+
+<section id="appView" class="app hidden">
+
+    <!-- القائمة الجانبية -->
+
+    <aside class="sidebar">
+
+        <div class="side-brand">
+
+            <b>طلاب جامعة كردفان</b>
+            <small>منصة التوظيف</small>
+
+        </div>
+
+        <div class="profile-mini">
+
+            <div class="avatar" id="profileAvatar">م</div>
+
+            <div>
+                <b id="profileName">المستخدم</b>
+                <small id="profileRole">متقدم</small>
+            </div>
+
+        </div>
+
+        <!-- قائمة المستخدم -->
+
+        <nav id="userNav" class="nav">
+
+            <button class="nav-link active" data-page="searchPage">
+                <span>⌕</span>
+                البحث عن وظيفة
+            </button>
+
+            <button class="nav-link" data-page="myApplicationsPage">
+                <span>▤</span>
+                طلباتي
+                <i id="myAppCount">0</i>
+            </button>
+
+            <button class="nav-link" data-page="userMessagesPage">
+                <span>✉</span>
+                رسائلي
+            </button>
+
+            <button class="nav-link" data-page="profilePage">
+                <span>◉</span>
+                حسابي
+            </button>
+
+        </nav>
+
+        <!-- قائمة المدير -->
+
+        <nav id="adminNav" class="nav hidden">
+
+            <button class="nav-link active" data-page="adminDashboardPage">
+                <span>▦</span>
+                لوحة التحكم
+            </button>
+
+            <button class="nav-link" data-page="manageJobsPage">
+                <span>▣</span>
+                إدارة الوظائف
+            </button>
+
+            <button class="nav-link" data-page="manageCountriesPage">
+                <span>◎</span>
+                إدارة الدول
+            </button>
+
+            <button class="nav-link" data-page="adminApplicationsPage">
+                <span>▤</span>
+                طلبات التقديم
+                <i id="pendingCount">0</i>
+            </button>
+
+            <button class="nav-link" data-page="adminMessagesPage">
+                <span>✉</span>
+                إرسال رسالة
+            </button>
+
+        </nav>
+
+        <button id="logoutBtn" class="logout">
+            ↪ تسجيل الخروج
+        </button>
+
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <span class="eyebrow">منصة فرص العمل الدولية</span>
+                <h1 id="pageTitle">البحث عن وظيفة</h1>
+            </div>
+
+            <div class="top-user">
+                <span class="online-dot"></span>
+                متصل الآن
+            </div>
+
+        </header>
+
+        <!-- البحث عن وظيفة -->
+
+        <section id="searchPage" class="page">
+
+            <div class="welcome-card">
+
+                <div>
+                    <span class="eyebrow light">
+                        مستقبلك المهني يبدأ هنا
+                    </span>
+
+                    <h2>اكتشف فرصتك القادمة</h2>
+
+                    <p>
+                        ابحث باسم الوظيفة أو اختر الدولة المناسبة لك.
+                    </p>
+                </div>
+
+                <b>✦</b>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="search-grid">
+
+                    <input id="jobSearchInput"
+                        type="search"
+                        placeholder="ابحث باسم الوظيفة">
+
+                    <select id="jobCountryFilter">
+                        <option value="">كل الدول</option>
+                    </select>
+
+                    <button id="searchJobsBtn"
+                        class="btn primary"
+                        style="display:none;">
+                        بحث
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="section-heading">
+
+                <h2>الوظائف المتاحة</h2>
+
+                <p id="jobsResultCount">جاري تحميل الوظائف...</p>
+
+            </div>
+
+            <div id="jobsGrid" class="jobs-grid"></div>
+
+        </section>
+
+        <!-- طلباتي -->
+
+        <section id="myApplicationsPage" class="page hidden">
+
+            <div class="panel">
+
+                <h2>طلباتي</h2>
+
+                <div id="myApplicationsList"></div>
+
+            </div>
+
+        </section>
+
+        <!-- الرسائل -->
+
+        <section id="userMessagesPage" class="page hidden">
+
+            <div class="panel">
+
+                <h2>رسائلي</h2>
+
+                <div id="userMessagesList" class="message-list"></div>
+
+            </div>
+
+        </section>
+
+        <!-- حسابي -->
+
+        <section id="profilePage" class="page hidden">
+
+            <div class="panel">
+
+                <h2>بيانات الحساب</h2>
+
+                <form id="profileForm" class="form-grid">
+
+                    <label>
+                        الاسم الكامل
+                        <input id="profileEditName" required>
+                    </label>
+
+                    <label>
+                        رقم الهاتف
+                        <input id="profileEditPhone" required>
+                    </label>
+
+                    <label class="span-2">
+                        البريد الإلكتروني
+                        <input id="profileEditEmail" disabled>
+                    </label>
+
+                    <button class="btn primary">
+                        حفظ التعديلات
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <!-- لوحة المدير -->
+
+        <section id="adminDashboardPage" class="page hidden">
+
+            <div class="welcome-card">
+
+                <div>
+                    <h2>مرحباً بك، مدير النظام</h2>
+                    <p>تابع الوظائف وطلبات المتقدمين.</p>
+                </div>
+
+                <b>✦</b>
+
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>الوظائف المنشورة</span>
+                    <b id="statJobs">0</b>
+                </div>
+
+                <div class="stat-card">
+                    <span>إجمالي الطلبات</span>
+                    <b id="statApplications">0</b>
+                </div>
+
+                <div class="stat-card">
+                    <span>قيد المراجعة</span>
+                    <b id="statPending">0</b>
+                </div>
+
+                <div class="stat-card">
+                    <span>المقبولون</span>
+                    <b id="statAccepted">0</b>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>أحدث الطلبات</h2>
+
+                <button class="btn outline"
+                    data-goto="adminApplicationsPage">
+                    عرض الكل
+                </button>
+
+                <div id="recentApplications"></div>
+
+            </div>
+
+        </section>
+
+        <!-- إدارة الوظائف -->
+
+        <section id="manageJobsPage" class="page hidden">
+
+            <div class="panel">
+
+                <h2 id="jobFormTitle">إضافة وظيفة جديدة</h2>
+
+                <form id="jobForm" class="form-grid">
+
+                    <input type="hidden" id="editJobId">
+
+                    <label>
+                        اسم الوظيفة
+                        <input id="jobTitle" required>
+                    </label>
+
+                    <label>
+                        الدولة
+                        <select id="jobCountry" required></select>
+                    </label>
+
+                    <label>
+                        الراتب
+                        <input id="jobSalary" type="number" min="0" required>
+                    </label>
+
+                    <label>
+                        العملة
+                        <select id="jobCurrency">
+                            <option>USD</option>
+                            <option>SAR</option>
+                            <option>AED</option>
+                            <option>EUR</option>
+                            <option>GBP</option>
+                            <option>SDG</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        فترة الراتب
+                        <select id="salaryPeriod">
+                            <option>شهرياً</option>
+                            <option>أسبوعياً</option>
+                            <option>سنوياً</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        المؤهل الأكاديمي
+                        <input id="jobQualification">
+                    </label>
+
+                    <label>
+                        سنوات الخبرة
+                        <input id="jobExperience" type="number" min="0" value="0">
+                    </label>
+
+                    <label>
+                        آخر موعد
+                        <input id="jobDeadline" type="date">
+                    </label>
+
+                    <label class="span-2">
+                        وصف الوظيفة
+                        <textarea id="jobDescription" required></textarea>
+                    </label>
+
+                    <label class="span-2">
+                        المهارات
+                        <input id="jobSkills">
+                    </label>
+
+                    <label class="span-2">
+                        الشروط
+                        <textarea id="jobRequirements"></textarea>
+                    </label>
+
+                    <label>
+                        الحالة
+                        <select id="jobStatus">
+                            <option value="open">متاحة</option>
+                            <option value="closed">مغلقة</option>
+                        </select>
+                    </label>
+
+                    <button class="btn primary" id="saveJobBtn">
+                        حفظ الوظيفة
+                    </button>
+
+                    <button class="btn outline hidden"
+                        id="cancelJobEdit"
+                        type="button">
+                        إلغاء التعديل
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>الوظائف المسجلة</h2>
+
+                <div id="adminJobsList"></div>
+
+            </div>
+
+        </section>
+
+        <!-- إدارة الدول -->
+
+        <section id="manageCountriesPage" class="page hidden">
+
+            <div class="panel">
+
+                <h2>إضافة دولة</h2>
+
+                <form id="countryForm" class="inline-form">
+
+                    <input id="countryName"
+                        required
+                        placeholder="اسم الدولة">
+
+                    <button class="btn primary">
+                        إضافة الدولة
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>الدول المتاحة</h2>
+
+                <div id="countriesList" class="chips-list"></div>
+
+            </div>
+
+        </section>
+
+        <!-- طلبات التقديم -->
+
+        <section id="adminApplicationsPage" class="page hidden">
+
+            <div class="panel">
+
+                <h2>طلبات التقديم</h2>
+
+                <div class="filters">
+
+                    <input id="applicationSearch"
+                        placeholder="بحث بالاسم أو الوظيفة أو البريد">
+
+                    <select id="applicationStatusFilter">
+
+                        <option value="">كل الحالات</option>
+                        <option value="pending">قيد المراجعة</option>
+                        <option value="accepted">مقبول</option>
+                        <option value="rejected">مرفوض</option>
+                        <option value="more_info">مطلوب معلومات إضافية</option>
+
+                    </select>
+
+                </div>
+
+                <div id="adminApplicationsList"></div>
+
+            </div>
+
+        </section>
+
+        <!-- إرسال رسالة -->
+
+        <section id="adminMessagesPage" class="page hidden">
+
+            <div class="panel">
+
+                <h2>إرسال رسالة إلى متقدم</h2>
+
+                <form id="adminMessageForm" class="form-grid">
+
+                    <label class="span-2">
+                        المتقدم
+                        <select id="messageRecipient" required></select>
+                    </label>
+
+                    <label>
+                        نوع الرسالة
+                        <select id="messageType">
+                            <option value="general">رسالة عامة</option>
+                            <option value="accepted">قبول</option>
+                            <option value="rejected">رفض</option>
+                            <option value="more_info">معلومات إضافية</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        عنوان الرسالة
+                        <input id="messageSubject" required>
+                    </label>
+
+                    <label class="span-2">
+                        نص الرسالة
+                        <textarea id="messageBody" required></textarea>
+                    </label>
+
+                    <button class="btn primary">
+                        إرسال الرسالة
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <footer>
+            منصة طلاب جامعة كردفان
+        </footer>
+
+    </main>
+
+</section>
+
+<!-- نافذة تفاصيل الوظيفة -->
+
+<div id="jobModal" class="modal hidden">
+
+    <div class="modal-card">
+
+        <button class="modal-close" data-close-modal="jobModal">
+            ×
+        </button>
+
+        <div id="jobModalContent"></div>
+
+    </div>
+
+</div>
+
+<!-- نافذة تفاصيل الطلب -->
+
+<div id="applicationModal" class="modal hidden">
+
+    <div class="modal-card">
+
+        <button class="modal-close" data-close-modal="applicationModal">
+            ×
+        </button>
+
+        <div id="applicationModalContent"></div>
+
+    </div>
+
+</div>
+
+<!-- رسالة نجاح التقديم -->
+
+<div id="submittedView" class="submitted-view hidden">
+
+    <div class="submitted-card">
+
+        <h1>تم التقديم للوظيفة بنجاح</h1>
+
+        <p>
+            تم استلام طلبك وإرساله إلى مدير النظام للمراجعة.
+        </p>
+
+        <span class="status pending">قيد المراجعة</span>
+
+        <p>ستصلك رسالة عند اتخاذ القرار.</p>
+
+        <button id="backAfterSubmit" class="btn primary">
+            العودة إلى المنصة
+        </button>
+
+    </div>
+
+</div>
+
+<!-- مراقبة التنقل وإعادة تشغيل الحركة -->
+
+<script>
+(function () {
+
+    const animationName = 'pageEnter';
+
+    function animatePage(page) {
+
+        if (!page || page.classList.contains('hidden')) {
+            return;
+        }
+
+        page.style.animation = 'none';
+
+        void page.offsetWidth;
+
+        page.style.animation =
+            animationName + ' .55s cubic-bezier(.22,.61,.36,1) both';
+
+    }
+
+    // مراقبة ظهور الصفحات وإخفائها
+    const observer = new MutationObserver(function (mutations) {
+
+        mutations.forEach(function (mutation) {
+
+            if (mutation.attributeName !== 'class') return;
+
+            const element = mutation.target;
+
+            if (
+                element.classList.contains('page') &&
+                !element.classList.contains('hidden')
+            ) {
+                animatePage(element);
+            }
+
+        });
+
+    });
+
+    document.querySelectorAll('.page').forEach(function (page) {
+
+        observer.observe(page, {
+            attributes:true,
+            attributeFilter:['class']
+        });
+
+    });
+
+    // تأثير عند تغيير رابط القائمة
+    document.addEventListener('click', function (event) {
+
+        const link = event.target.closest('.nav-link');
+
+        if (!link) return;
+
+        document.querySelectorAll('.nav-link').forEach(function (item) {
+            item.classList.remove('active');
+        });
+
+        link.classList.add('active');
+
+    });
+
+    // تأثير ظهور البطاقات الجديدة
+    const jobsGrid = document.getElementById('jobsGrid');
+
+    if (jobsGrid) {
+
+        const jobsObserver = new MutationObserver(function () {
+
+            jobsGrid.querySelectorAll(':scope > *').forEach(function (card, index) {
+
+                card.style.animation = 'none';
+
+                void card.offsetWidth;
+
+                card.style.animation =
+                    'jobEnter .5s ease ' + Math.min(index * .07, .7) + 's both';
+
+            });
+
+        });
+
+        jobsObserver.observe(jobsGrid, {
+            childList:true
+        });
+
+    }
+
+})();
+</script>
+
+<!-- ملف JavaScript الأصلي مع تحديث الإصدار -->
+
+<script type="module" src="app.js?v=3.0.0"></script>
+
+</body>
+</html>
