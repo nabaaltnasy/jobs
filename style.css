@@ -1,3 +1,763 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+:root{
+--primary:#79502f;
+--primary-dark:#59391f;
+--ink:#30251d;
+--muted:#88796d;
+--line:#e9dfd5;
+--bg:#f5eee7;
+--white:#fff;
+--green:#45845e;
+--red:#c45b50;
+--orange:#b47b35;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:var(--bg);
+color:var(--ink);
+font-family:'Cairo',sans-serif
+}
+
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* تسجيل الدخول */
+
+.auth-shell{
+min-height:100vh;
+display:grid;
+grid-template-columns:1fr 1fr;
+align-items:center;
+gap:5vw;
+padding:6vw;
+background:linear-gradient(135deg,#f8f2eb,#eadbca)
+}
+
+.auth-brand{max-width:510px}
+
+.brand-mark{
+width:58px;
+height:58px;
+border-radius:18px;
+background:var(--primary);
+color:white;
+display:grid;
+place-items:center;
+font-weight:800;
+font-size:20px;
+box-shadow:0 10px 25px #79502f33
+}
+
+.auth-brand h1{
+font-size:42px;
+margin:22px 0 8px
+}
+
+.auth-brand h1 span{color:var(--primary)}
+
+.auth-brand p{
+color:var(--muted);
+font-size:18px
+}
+
+.brand-points{
+display:grid;
+gap:13px;
+margin-top:35px;
+color:#6b5848
+}
+
+.auth-card{
+background:white;
+border:1px solid var(--line);
+border-radius:24px;
+padding:32px;
+max-width:480px;
+width:100%;
+box-shadow:0 20px 60px #59391f10
+}
+
+.tabs{
+display:flex;
+background:#f4ede6;
+padding:5px;
+border-radius:12px;
+margin-bottom:27px
+}
+
+.tab{
+border:0;
+background:transparent;
+padding:11px;
+flex:1;
+border-radius:9px;
+color:var(--muted)
+}
+
+.tab.active{
+background:white;
+color:var(--primary);
+font-weight:700;
+box-shadow:0 2px 8px #59391f12
+}
+
+.auth-form h2{
+margin:0 0 3px;
+font-size:24px
+}
+
+.muted,.auth-form .muted{
+color:var(--muted);
+font-size:13px
+}
+
+.auth-form label,.form-grid label{
+display:grid;
+gap:7px;
+font-size:13px;
+font-weight:700;
+color:#665443;
+margin:17px 0
+}
+
+.auth-form input,
+.form-grid input,
+.form-grid select,
+.form-grid textarea,
+.filters input,
+.filters select{
+width:100%;
+border:none;
+border-bottom:1px solid #e4d9ce;
+border-radius:10px;
+background:#fff;
+padding:12px 13px;
+outline:none;
+color:var(--ink);
+min-height:46px
+}
+
+.auth-form input:focus,
+.form-grid input:focus,
+.form-grid select:focus,
+.form-grid textarea:focus,
+.filters input:focus{
+border-color:#b99a7b;
+box-shadow:0 0 0 3px #79502f15
+}
+
+.btn{
+border:0;
+border-radius:10px;
+padding:11px 20px;
+font-weight:700
+}
+
+.btn.primary{
+background:var(--primary);
+color:white
+}
+
+.btn.primary:hover{background:var(--primary-dark)}
+
+.btn.outline{
+border:1px solid #e2d2c2;
+color:var(--primary);
+background:white
+}
+
+.btn.full{
+width:100%;
+margin-top:8px
+}
+
+.message{
+font-size:13px;
+color:var(--red);
+min-height:18px
+}
+
+.message.success{color:var(--green)}
+
+/* التطبيق والقائمة الجانبية */
+
+.app{min-height:100vh}
+
+.sidebar{
+position:fixed;
+right:0;
+top:0;
+bottom:0;
+width:260px;
+background:#fff;
+border-left:1px solid var(--line);
+padding:25px 17px;
+display:flex;
+flex-direction:column;
+z-index:5
+}
+
+.side-brand{
+display:flex;
+align-items:center;
+gap:12px;
+padding:0 8px 25px;
+border-bottom:1px solid var(--line)
+}
+
+.brand-mark.small{
+width:43px;
+height:43px;
+border-radius:13px;
+font-size:15px
+}
+
+.side-brand b,.profile-mini b{
+display:block;
+font-size:14px
+}
+
+.side-brand small,.profile-mini small{
+display:block;
+color:var(--muted);
+font-size:11px
+}
+
+.profile-mini{
+display:flex;
+align-items:center;
+gap:11px;
+padding:23px 8px
+}
+
+.avatar{
+width:39px;
+height:39px;
+border-radius:50%;
+display:grid;
+place-items:center;
+background:#f0e3d5;
+color:var(--primary);
+font-weight:800
+}
+
+.nav{
+display:grid;
+gap:7px
+}
+
+.nav-link{
+display:flex;
+align-items:center;
+gap:12px;
+border:0;
+background:transparent;
+color:#786c60;
+padding:12px;
+border-radius:10px;
+text-align:right;
+font-size:13px
+}
+
+.nav-link span{
+font-size:19px;
+width:22px;
+text-align:center
+}
+
+.nav-link.active,
+.nav-link:hover{
+background:#f3e8dc;
+color:var(--primary);
+font-weight:700
+}
+
+.count{
+margin-right:auto;
+background:#eee1d4;
+color:var(--primary);
+border-radius:20px;
+padding:1px 7px;
+font-size:11px
+}
+
+.logout{
+margin-top:auto;
+border:0;
+background:#fff1ef;
+color:#c45b50;
+padding:12px;
+border-radius:10px;
+text-align:right
+}
+
+/* المحتوى الرئيسي */
+
+.main{
+margin-right:260px;
+padding:30px 36px;
+max-width:1600px
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px
+}
+
+.topbar h1{
+font-size:24px;
+margin:2px 0
+}
+
+.eyebrow{
+font-size:11px;
+color:var(--primary);
+font-weight:700
+}
+
+.top-user{
+font-size:13px;
+color:#786c60
+}
+
+.online-dot{
+display:inline-block;
+width:8px;
+height:8px;
+background:#19a979;
+border-radius:50%;
+margin-left:7px
+}
+
+/* بطاقة الترحيب */
+
+.welcome-card{
+background:linear-gradient(110deg,#59391f,#a4774e);
+border-radius:18px;
+padding:27px 30px;
+color:white;
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:22px;
+overflow:hidden
+}
+
+.welcome-card h2{
+font-size:23px;
+margin:5px 0
+}
+
+.welcome-card p{
+margin:0;
+color:#f1e6da;
+font-size:13px
+}
+
+.eyebrow.light{color:#f0dfce}
+
+.welcome-icon{
+font-size:64px;
+opacity:.3;
+padding:0 30px
+}
+
+/* اللوحات */
+
+.panel{
+background:white;
+border:1px solid var(--line);
+border-radius:16px;
+padding:25px;
+margin-bottom:22px
+}
+
+.section-heading{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:15px;
+margin-bottom:18px
+}
+
+.section-heading h2{
+font-size:18px;
+margin:0
+}
+
+.section-heading p{
+color:var(--muted);
+font-size:12px;
+margin:3px 0 0
+}
+
+.step-pill{
+background:#f3e8dc;
+color:var(--primary);
+padding:7px 12px;
+border-radius:30px;
+font-size:11px
+}
+
+/* النماذج */
+
+.form-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:0 18px
+}
+
+.form-grid label{margin:9px 0 14px}
+
+.span-2{grid-column:span 2}
+
+.form-grid textarea{resize:vertical}
+
+.form-actions{
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-top:1px solid var(--line);
+padding-top:17px;
+margin-top:10px
+}
+
+.form-actions p{margin:0}
+
+/* الإحصائيات */
+
+.stats-grid{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:15px;
+margin-bottom:20px
+}
+
+.stat-card{
+background:#fff;
+border:1px solid var(--line);
+border-radius:14px;
+padding:17px
+}
+
+.stat-card span,.stat-card small{
+display:block;
+color:var(--muted);
+font-size:12px
+}
+
+.stat-card b{
+display:block;
+font-size:27px;
+margin:4px 0;
+color:var(--primary)
+}
+
+/* البحث والتصفية */
+
+.filters{
+display:flex;
+gap:10px;
+margin:15px 0
+}
+
+.filters input{flex:1}
+
+.filters select{max-width:210px}
+
+/* الجداول */
+
+.table-wrap{overflow-x:auto}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:720px
+}
+
+th,td{
+text-align:right;
+padding:13px 11px;
+border-bottom:1px solid #f0e9e2;
+font-size:12px;
+vertical-align:middle
+}
+
+th{
+background:#faf6f1;
+color:#786c60;
+font-weight:700
+}
+
+td b{font-size:13px}
+
+.status{
+display:inline-block;
+border-radius:30px;
+padding:5px 10px;
+font-size:11px;
+white-space:nowrap
+}
+
+.status.pending{
+background:#fff4df;
+color:#a66a0d
+}
+
+.status.accepted{
+background:#e5f7ef;
+color:#13845d
+}
+
+.status.rejected{
+background:#ffeded;
+color:#c24c55
+}
+
+.status.more{
+background:#f0e8dc;
+color:#79502f
+}
+
+.table-action{
+border:1px solid #e2d2c2;
+color:var(--primary);
+background:white;
+border-radius:8px;
+padding:6px 10px;
+font-size:11px
+}
+
+/* الرسائل */
+
+.message-list{
+display:grid;
+gap:12px
+}
+
+.message-item{
+border:1px solid var(--line);
+border-radius:12px;
+padding:16px
+}
+
+.message-item h3{
+margin:0 0 5px;
+font-size:15px
+}
+
+.message-item p{
+font-size:13px;
+color:#6d6258;
+white-space:pre-wrap
+}
+
+.message-item small{color:var(--muted)}
+
+.empty{
+padding:30px;
+text-align:center;
+color:var(--muted);
+font-size:13px
+}
+
+/* النوافذ المنبثقة */
+
+.modal{
+position:fixed;
+inset:0;
+background:#30251d80;
+z-index:20;
+display:grid;
+place-items:center;
+padding:20px
+}
+
+.modal-card{
+background:white;
+border-radius:16px;
+padding:25px;
+max-width:720px;
+width:100%;
+max-height:85vh;
+overflow:auto;
+position:relative
+}
+
+.modal-close{
+position:absolute;
+left:15px;
+top:12px;
+border:0;
+background:#f3e8dc;
+border-radius:50%;
+width:30px;
+height:30px;
+font-size:20px;
+color:var(--primary)
+}
+
+.detail-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:13px;
+margin-top:20px
+}
+
+.detail-box{
+background:#faf6f1;
+padding:12px;
+border-radius:10px
+}
+
+.detail-box small{
+display:block;
+color:var(--muted);
+font-size:11px
+}
+
+.detail-box b{
+font-size:13px;
+overflow-wrap:anywhere
+}
+
+/* التذييل */
+
+footer{
+text-align:center;
+color:#a49789;
+font-size:11px;
+padding:20px
+}
+
+/* الشاشات المتوسطة */
+
+@media(max-width:900px){
+
+.auth-shell{  
+    grid-template-columns:1fr;  
+    justify-items:center;  
+    padding:35px 18px  
+}  
+
+.auth-brand{text-align:center}  
+
+.brand-points{display:none}  
+
+.auth-brand h1{font-size:30px}  
+
+.sidebar{width:215px}  
+
+.main{  
+    margin-right:215px;  
+    padding:24px 18px  
+}  
+
+.stats-grid{grid-template-columns:repeat(2,1fr)}
+
+}
+
+/* الهواتف */
+
+@media(max-width:650px){
+
+.sidebar{  
+    position:relative;  
+    width:100%;  
+    height:auto;  
+    bottom:auto;  
+    padding:12px  
+}  
+
+.side-brand{padding-bottom:10px}  
+
+.profile-mini{display:none}  
+
+.nav{  
+    display:flex;  
+    overflow:auto;  
+    padding:10px 0  
+}  
+
+.nav-link{  
+    white-space:nowrap;  
+    padding:9px  
+}  
+
+.logout{  
+    position:absolute;  
+    left:12px;  
+    top:12px;  
+    margin:0;  
+    padding:9px;  
+    font-size:11px  
+}  
+
+.main{  
+    margin:0;  
+    padding:18px 12px  
+}  
+
+.topbar h1{font-size:19px}  
+
+.top-user{display:none}  
+
+.welcome-card{padding:20px}  
+
+.welcome-card h2{font-size:18px}  
+
+.welcome-icon{display:none}  
+
+.panel{padding:17px}  
+
+.form-grid{grid-template-columns:1fr}  
+
+.span-2{grid-column:span 1}  
+
+.section-heading{  
+    align-items:flex-start;  
+    flex-direction:column  
+}  
+
+.form-actions{  
+    align-items:flex-start;  
+    gap:12px;  
+    flex-direction:column  
+}  
+
+.stats-grid{gap:8px}  
+
+.stat-card{padding:12px}  
+
+.filters{flex-direction:column}  
+
+.filters select{max-width:none}  
+
+.detail-grid{grid-template-columns:1fr}  
+
+.auth-card{padding:22px}
+
+}
+input[type="search"]{
+border:none;
+width: 150px;
+outline: none;
+padding-left:10px;
+padding-right:10px;
+}
+select{
+border:none;
+outline:none;
+background: none;
+}
+
 /* ================================
    ANIMATED DASHBOARD PRO
 ================================ */
