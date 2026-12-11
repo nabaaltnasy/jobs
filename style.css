@@ -1438,3 +1438,115 @@ tbody tr:hover {
         transition: none !important;
     }
 }
+
+/* =================================
+   تحسين العرض على الهواتف
+   حتى عند تشغيل وضع الكمبيوتر
+================================= */
+
+@media screen and (max-width: 1100px) {
+
+    .sidebar {
+        position: relative !important;
+        top: auto;
+        right: auto;
+        bottom: auto;
+        width: 100% !important;
+        height: auto;
+        padding: 15px;
+        border-left: none;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .side-brand {
+        padding-bottom: 12px;
+    }
+
+    .profile-mini {
+        display: flex;
+        padding: 12px 5px;
+    }
+
+    .nav {
+        display: flex;
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 7px;
+        padding: 10px 0;
+        scrollbar-width: none;
+    }
+
+    .nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-link {
+        flex-shrink: 0;
+        white-space: nowrap;
+        padding: 10px 13px;
+    }
+
+    .logout {
+        position: absolute;
+        left: 15px;
+        top: 15px;
+        margin: 0;
+        padding: 9px 12px;
+    }
+
+    .main {
+        margin: 0 !important;
+        width: 100%;
+        max-width: 100%;
+        padding: 20px;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .jobs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .search-grid button {
+        grid-column: span 2;
+    }
+
+}
+
+@media screen and (max-width: 650px) {
+
+    .main {
+        padding: 15px 12px;
+    }
+
+    .jobs-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-grid button {
+        grid-column: auto;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .profile-mini {
+        display: none;
+    }
+
+}
