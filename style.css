@@ -1,12 +1,15 @@
 
 :root{
-  --primary:#2457d6;
-  --primary-dark:#1944b2;
-  --bg:#f5f7fc;
-  --text:#26344d;
-  --muted:#7b879a;
-  --border:#e8ecf3;
-  --white:#fff;
+  --primary:#8b5e3c;
+  --primary-dark:#70472d;
+  --secondary:#c49a6c;
+  --bg:#f7f3ed;
+  --surface:#fffdf9;
+  --text:#45372d;
+  --muted:#927f70;
+  --border:#e9ded1;
+  --success:#55845d;
+  --danger:#b65c50;
 }
 
 *{
@@ -38,63 +41,67 @@ button{
 .auth-shell{
   min-height:100vh;
   display:flex;
-  align-items:center;
   justify-content:center;
+  align-items:center;
   padding:20px;
-  background:#eef2ff;
+  background:linear-gradient(135deg,#f4e9dc,#e8d5c1);
 }
 
 .auth-card{
-  background:white;
   width:100%;
   max-width:430px;
   padding:32px;
-  border-radius:20px;
-  box-shadow:0 12px 40px #1e3a8a12;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  box-shadow:0 12px 35px #62452c15;
   text-align:center;
 }
 
 .logo{
   width:65px;
   height:65px;
+  margin:0 auto 15px;
   display:grid;
   place-items:center;
-  margin:0 auto 15px;
   background:var(--primary);
   color:white;
-  border-radius:18px;
-  font-size:23px;
+  border-radius:16px;
+  font-size:22px;
   font-weight:bold;
 }
 
 .auth-card h1{
-  font-size:22px;
   color:var(--primary);
+  font-size:22px;
 }
 
 .auth-card p{
   color:var(--muted);
-  margin-bottom:25px;
+  font-size:13px;
 }
 
 .auth-card h2{
   font-size:19px;
+  margin-top:25px;
 }
+
+/* الحقول */
 
 input,select,textarea{
   width:100%;
-  padding:13px 14px;
+  padding:13px;
+  margin:7px 0 13px;
   border:1px solid var(--border);
+  border-radius:9px;
   background:#fff;
   color:var(--text);
-  border-radius:10px;
   outline:none;
-  margin:7px 0 13px;
 }
 
 input:focus,select:focus,textarea:focus{
-  border-color:var(--primary);
-  box-shadow:0 0 0 3px #2457d615;
+  border-color:var(--secondary);
+  box-shadow:0 0 0 3px #c49a6c20;
 }
 
 textarea{
@@ -104,15 +111,18 @@ textarea{
 
 label{
   display:block;
+  text-align:right;
   font-size:13px;
   font-weight:bold;
   margin-top:8px;
-  color:#59677e;
+  color:#735b47;
 }
+
+/* الأزرار */
 
 .primary-btn,.secondary-btn{
   padding:12px 18px;
-  border-radius:10px;
+  border-radius:9px;
   font-weight:bold;
   transition:.2s;
 }
@@ -127,8 +137,14 @@ label{
 }
 
 .secondary-btn{
-  background:#edf1ff;
+  background:#f0e4d7;
+  color:var(--primary-dark);
+}
+
+.link-btn{
+  background:transparent;
   color:var(--primary);
+  margin-top:10px;
 }
 
 .auth-card .primary-btn,
@@ -137,28 +153,25 @@ label{
   margin-top:10px;
 }
 
-.link-btn{
-  background:none;
-  color:var(--primary);
-  margin-top:12px;
-}
-
-/* التطبيق والقائمة الجانبية */
+/* التطبيق */
 
 .app{
   min-height:100vh;
   display:block;
 }
 
+/* القائمة الجانبية القديمة */
+
 .sidebar{
   position:fixed;
   top:0;
   right:0;
   bottom:0;
-  width:265px;
-  background:white;
+  width:260px;
   padding:22px 17px;
+  background:#fffdf9;
   border-left:1px solid var(--border);
+  box-shadow:-5px 0 20px #5d432a08;
   display:flex;
   flex-direction:column;
   overflow-y:auto;
@@ -169,23 +182,24 @@ label{
   display:flex;
   align-items:center;
   gap:12px;
-  padding:5px 5px 24px;
+  padding:5px 5px 23px;
   border-bottom:1px solid var(--border);
 }
 
 .brand-icon{
   width:43px;
   height:43px;
-  border-radius:13px;
-  background:var(--primary);
-  color:white;
   display:grid;
   place-items:center;
+  border-radius:12px;
+  background:var(--primary);
+  color:white;
   font-weight:bold;
 }
 
 .brand strong{
   display:block;
+  color:var(--primary-dark);
   font-size:15px;
 }
 
@@ -199,21 +213,22 @@ label{
   display:flex;
   align-items:center;
   gap:10px;
-  background:#f4f6fc;
-  border-radius:13px;
   padding:13px;
   margin:20px 0;
+  background:#f7eee4;
+  border:1px solid #eee0d0;
+  border-radius:12px;
   min-width:0;
 }
 
 .avatar{
   width:39px;
   height:39px;
-  border-radius:50%;
-  background:#e4eaff;
+  flex-shrink:0;
   display:grid;
   place-items:center;
-  flex-shrink:0;
+  background:#ead8c5;
+  border-radius:50%;
 }
 
 .user-info-text{
@@ -224,27 +239,28 @@ label{
 .user-info strong{
   display:block;
   font-size:13px;
+  color:var(--text);
 }
 
 .user-info small{
   display:block;
+  margin-top:5px;
   color:var(--muted);
   font-size:11px;
-  margin-top:5px;
 }
 
 .user-info span{
   display:inline-block;
+  margin-top:6px;
   color:var(--primary);
   font-size:11px;
-  margin-top:6px;
 }
 
 .nav-title{
-  font-size:11px;
-  color:#9aa4b5;
-  font-weight:bold;
   margin:12px 8px;
+  color:#a18c79;
+  font-size:11px;
+  font-weight:bold;
 }
 
 .sidebar nav{
@@ -258,11 +274,11 @@ label{
   display:flex;
   align-items:center;
   gap:12px;
-  text-align:right;
   padding:13px 12px;
-  border-radius:10px;
+  text-align:right;
+  border-radius:9px;
   background:transparent;
-  color:#536078;
+  color:#6d5948;
   font-size:13px;
   transition:.2s;
 }
@@ -273,8 +289,8 @@ label{
 
 .nav-link:hover,
 .nav-link.active{
-  background:#edf2ff;
-  color:var(--primary);
+  background:#f0e4d7;
+  color:var(--primary-dark);
 }
 
 .sidebar-footer{
@@ -285,33 +301,34 @@ label{
 .logout-btn{
   width:100%;
   padding:13px;
-  border-radius:10px;
-  background:#fff0f0;
-  color:#cf3838;
+  border-radius:9px;
+  background:#f8e9e5;
+  color:var(--danger);
   font-weight:bold;
 }
 
 /* المحتوى الرئيسي */
 
 .main{
-  margin-right:265px;
+  margin-right:260px;
   min-height:100vh;
   padding:25px;
 }
 
 .topbar{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:17px 22px;
   display:flex;
   align-items:center;
   justify-content:space-between;
+  padding:17px 22px;
   margin-bottom:24px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:13px;
 }
 
 .topbar h2{
   margin:0;
+  color:var(--primary-dark);
   font-size:20px;
 }
 
@@ -324,31 +341,39 @@ label{
 .topbar-icon{
   width:42px;
   height:42px;
-  border-radius:12px;
-  background:#edf2ff;
-  color:var(--primary);
   display:grid;
   place-items:center;
+  border-radius:11px;
+  background:#f0e4d7;
+  color:var(--primary);
   font-weight:bold;
 }
 
-/* الصفحات */
+/* الصفحات والحركة */
 
 .page{
-  animation:showPage .25s ease;
+  animation:showPage .3s ease;
 }
 
 @keyframes showPage{
-  from{opacity:0;transform:translateY(8px)}
-  to{opacity:1;transform:translateY(0)}
+  from{
+    opacity:0;
+    transform:translateY(8px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
 }
+
+/* الترحيب */
 
 .welcome-card{
   padding:27px;
-  border-radius:16px;
-  background:linear-gradient(120deg,#2457d6,#527eea);
-  color:white;
   margin-bottom:22px;
+  border-radius:15px;
+  background:linear-gradient(120deg,#8b5e3c,#b88960);
+  color:white;
 }
 
 .welcome-card h2{
@@ -358,41 +383,44 @@ label{
 .welcome-card p{
   margin:0;
   line-height:1.8;
-  opacity:.9;
+  opacity:.95;
 }
 
-/* البحث */
+/* البحث عن الوظائف */
 
 .search-panel{
-  background:white;
-  padding:20px;
-  border:1px solid var(--border);
-  border-radius:15px;
   display:grid;
   grid-template-columns:2fr 1fr 1fr auto auto;
-  gap:10px;
   align-items:end;
+  gap:10px;
+  padding:20px;
   margin-bottom:25px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:0 4px 15px #62452c08;
 }
 
 .search-panel input,
 .search-panel select{
   margin-bottom:0;
+  background:#fff;
 }
 
 .search-panel button{
-  height:45px;
+  min-height:45px;
 }
 
 .section-heading{
   display:flex;
-  justify-content:space-between;
   align-items:center;
+  justify-content:space-between;
   margin:20px 0;
 }
 
 .section-heading h3{
   margin:0;
+  color:var(--primary-dark);
 }
 
 #jobsCount{
@@ -400,7 +428,7 @@ label{
   font-size:12px;
 }
 
-/* الوظائف */
+/* بطاقات الوظائف */
 
 .jobs-grid{
   display:grid;
@@ -408,22 +436,25 @@ label{
   gap:17px;
 }
 
-.job-card,.panel,.stat-card,.data-card{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:14px;
+.job-card,
+.panel,
+.stat-card,
+.data-card{
   padding:19px;
   margin-bottom:15px;
-  box-shadow:0 3px 14px #1e293b05;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:13px;
+  box-shadow:0 3px 15px #62452c08;
 }
 
 .job-card h3{
-  color:var(--primary);
   margin-top:0;
+  color:var(--primary);
 }
 
 .job-card p{
-  color:#68758b;
+  color:var(--muted);
   font-size:13px;
   line-height:1.8;
 }
@@ -435,6 +466,7 @@ label{
 
 .panel h3{
   margin-top:0;
+  color:var(--primary-dark);
 }
 
 /* الإحصائيات */
@@ -453,16 +485,20 @@ label{
 
 .stat-card strong{
   display:block;
-  font-size:30px;
-  color:var(--primary);
   margin-top:13px;
+  color:var(--primary);
+  font-size:30px;
 }
 
-/* الرسائل والطلبات */
+/* الطلبات والرسائل */
 
 .data-card{
   overflow-wrap:anywhere;
   line-height:1.8;
+}
+
+.data-card h3{
+  color:var(--primary-dark);
 }
 
 .data-card button{
@@ -473,87 +509,93 @@ label{
   display:inline-block;
   padding:5px 10px;
   border-radius:20px;
-  background:#fff5df;
-  color:#9a6a00;
+  background:#f7ead4;
+  color:#946a29;
   font-size:12px;
 }
 
 .status.accepted{
-  background:#e8f8ee;
-  color:#168344;
+  background:#e8f2e5;
+  color:var(--success);
 }
 
 .status.rejected{
-  background:#fff0f0;
-  color:#c33;
+  background:#f8e9e5;
+  color:var(--danger);
 }
 
-/* النافذة */
+/* نافذة التقديم */
 
 .modal{
   position:fixed;
   inset:0;
-  background:#10182888;
   z-index:200;
   display:flex;
   align-items:center;
   justify-content:center;
   padding:15px;
+  background:#3b2a1e88;
   overflow-y:auto;
 }
 
 .modal-card{
   position:relative;
-  background:white;
   width:100%;
   max-width:520px;
-  padding:25px;
-  border-radius:16px;
   max-height:90vh;
   overflow-y:auto;
+  padding:25px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:15px;
+}
+
+.modal-card h2{
+  color:var(--primary-dark);
 }
 
 .modal-close{
   position:absolute;
-  left:15px;
   top:12px;
-  font-size:25px;
+  left:15px;
   background:transparent;
-  color:#555;
+  color:var(--primary);
+  font-size:25px;
 }
 
-/* التنبيهات */
+/* رسائل التنبيه */
 
 .toast{
   position:fixed;
   left:20px;
   bottom:20px;
   z-index:300;
-  background:#24334d;
-  color:white;
+  max-width:90%;
   padding:14px 20px;
   border-radius:10px;
-  max-width:90%;
+  background:#594431;
+  color:white;
   box-shadow:0 5px 20px #0002;
 }
 
 .toast.error{
-  background:#b42318;
+  background:#b65c50;
 }
 
 .toast.success{
-  background:#147d48;
+  background:#55845d;
 }
 
-/* الأجهزة اللوحية */
+/* الشاشات المتوسطة */
 
 @media(max-width:1100px){
+
   .sidebar{
-    width:230px;
+    width:225px;
   }
 
   .main{
-    margin-right:230px;
+    margin-right:225px;
     padding:18px;
   }
 
@@ -569,16 +611,19 @@ label{
 /* الهواتف */
 
 @media(max-width:650px){
+
   .sidebar{
     position:relative;
+    top:auto;
+    right:auto;
+    bottom:auto;
     width:100%;
     height:auto;
     min-height:0;
-    bottom:auto;
     padding:14px;
+    overflow:visible;
     border-left:0;
     border-bottom:1px solid var(--border);
-    overflow:visible;
   }
 
   .brand{
@@ -646,5 +691,9 @@ label{
 
   .jobs-grid{
     grid-template-columns:1fr;
+  }
+
+  .auth-card{
+    padding:23px;
   }
 }
