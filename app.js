@@ -1,29 +1,423 @@
-import{initializeApp}from"https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,updateProfile}from"https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";import{getFirestore,doc,getDoc,setDoc,addDoc,collection,query,where,orderBy,onSnapshot,updateDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";import{firebaseConfig,ADMIN_UID}from"./firebase-config.js";
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);const S={user:null,profile:null,admin:false,jobs:[],countries:[],apps:[],users:[],messages:[],unsub:[]};let timer;
-function toast(t,type=""){let e=$("toast");e.textContent=t;e.className="toast "+type;clearTimeout(timer);timer=setTimeout(()=>e.classList.add("hidden"),3500)}function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function date(x){return x?.toDate?x.toDate().toLocaleDateString("ar"):"—"}function st(x){return({pending:"قيد المراجعة",accepted:"مقبول",rejected:"مرفوض",more_info:"مطلوب معلومات إضافية"})[x]||x}function badge(x){return`<span class="status ${esc(x)}">${esc(st(x))}</span>`}function empty(x){return`<div class="empty">${esc(x)}</div>`}function stop(){S.unsub.forEach(f=>f());S.unsub=[]}function listen(path,cb,cs=[]){let u=onSnapshot(query(collection(db,path),...cs),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{console.error(e);toast("تعذر تحميل البيانات. راجع قواعد Firestore.","error")});S.unsub.push(u)}
-function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===id));let n={searchPage:"البحث عن وظيفة",myApplicationsPage:"طلباتي",userMessagesPage:"رسائلي",profilePage:"حسابي",adminDashboardPage:"لوحة التحكم",manageJobsPage:"إدارة الوظائف",manageCountriesPage:"إدارة الدول",adminApplicationsPage:"طلبات التقديم",adminMessagesPage:"إرسال رسالة"};$("pageTitle").textContent=n[id]||"المنصة"}
-function authView(tab){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");document.querySelectorAll("[data-auth-tab]").forEach(x=>x.classList.toggle("active",x.dataset.authTab===tab));$("loginForm").classList.toggle("hidden",tab!=="login");$("registerForm").classList.toggle("hidden",tab!=="register")}
-async function profile(u){let r=doc(db,"users",u.uid),s=await getDoc(r),a=u.uid===ADMIN_UID;if(!s.exists()){let p={uid:u.uid,name:u.displayName||u.email.split("@")[0],email:u.email||"",phone:"",role:a?"admin":"user",createdAt:serverTimestamp()};await setDoc(r,p);return p}let p=s.data();if(a&&p.role!=="admin")await updateDoc(r,{role:"admin"});if(!a&&p.role==="admin")throw Error("حساب المدير غير مطابق لمعرف المدير.");return{...p,role:a?"admin":p.role}}
-function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userNav").classList.toggle("hidden",S.admin);$("adminNav").classList.toggle("hidden",!S.admin);$("profileName").textContent=S.profile.name||"مستخدم";$("profileAvatar").textContent=(S.profile.name||"م").charAt(0);$("profileRole").textContent=S.admin?"مدير النظام":"متقدم";$("profileEditName").value=S.profile.name||"";$("profileEditPhone").value=S.profile.phone||"";$("profileEditEmail").value=S.user.email||"";go(S.admin?"adminDashboardPage":"searchPage")}
-function start(){stop();listen("jobs",a=>{S.jobs=a;renderJobs();renderAdminJobs();stats()});listen("countries",a=>{S.countries=a;countryOptions();renderCountries();renderJobs()});if(S.admin){listen("applications",a=>{S.apps=a.sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));renderAdminApps();stats();recent()});listen("users",a=>{S.users=a;recipient()})}else{listen("applications",a=>{S.apps=a;renderMyApps();$("myAppCount").textContent=a.length},[where("userId","==",S.user.uid),orderBy("createdAt","desc")]);listen("messages",a=>{S.messages=a; $("userMessagesList").innerHTML=a.length?a.map(m=>`<article class="message-card"><b>${esc(m.subject)}</b><p>${esc(m.body)}</p><small>${date(m.createdAt)}</small></article>`).join(""):empty("لا توجد رسائل.")},[where("userId","==",S.user.uid),orderBy("createdAt","desc")])}}
-function countryOptions(){["jobCountryFilter","jobCountry"].forEach((id,i)=>{let e=$(id),v=e.value;e.innerHTML=`<option value="">${i?"اختر الدولة":"كل الدول"}</option>`+S.countries.map(c=>`<option>${esc(c.name)}</option>`).join("");e.value=v})}
-function renderJobs(){let term=$("jobSearchInput").value.toLowerCase(),c=$("jobCountryFilter").value,a=S.jobs.filter(j=>j.status!=="closed"&&(!c||j.country===c)&&(!term||[j.title,j.description,j.skills,j.country].join(" ").toLowerCase().includes(term)));$("jobsResultCount").textContent=`${a.length} وظيفة متاحة`;$("jobsGrid").innerHTML=a.length?a.map(j=>`<article class="job-card"><div class="job-meta"><span>${esc(j.country)}</span><span>${esc(j.qualification||"مؤهل غير محدد")}</span></div><h3>${esc(j.title)}</h3><div class="salary">${esc(j.salary)} ${esc(j.currency)} ${esc(j.salaryPeriod)}</div><p>${esc((j.description||"").slice(0,160))}</p><button class="btn primary" data-job="${j.id}">عرض التفاصيل والتقديم</button></article>`).join(""):empty("لا توجد وظائف مطابقة.")}
-function renderMyApps(){let a=S.apps;$("myApplicationsList").innerHTML=a.length?`<div class="table-wrap"><table><tr><th>الوظيفة</th><th>الدولة</th><th>الحالة</th><th>التاريخ</th></tr>${a.map(x=>`<tr><td>${esc(x.jobTitle)}</td><td>${esc(x.country)}</td><td>${badge(x.status)}</td><td>${date(x.createdAt)}</td></tr>`).join("")}</table></div>`:empty("لم تقدم على أي وظيفة بعد.")}
-function renderAdminApps(){let term=$("applicationSearch").value.toLowerCase(),f=$("applicationStatusFilter").value,a=S.apps.filter(x=>(!f||x.status===f)&&[x.applicantName,x.email,x.jobTitle].join(" ").toLowerCase().includes(term));$("adminApplicationsList").innerHTML=a.length?`<div class="table-wrap"><table><tr><th>المتقدم</th><th>البريد</th><th>الوظيفة</th><th>الدولة</th><th>الحالة</th><th>إجراء</th></tr>${a.map(x=>`<tr><td>${esc(x.applicantName)}</td><td>${esc(x.email)}</td><td>${esc(x.jobTitle)}</td><td>${esc(x.country)}</td><td>${badge(x.status)}</td><td><button class="btn outline" data-decision="${x.id}">تحديث</button></td></tr>`).join("")}</table></div>`:empty("لا توجد طلبات مطابقة.");$("pendingCount").textContent=S.apps.filter(x=>x.status==="pending").length}
-function renderAdminJobs(){$("adminJobsList").innerHTML=S.jobs.length?`<div class="table-wrap"><table><tr><th>الوظيفة</th><th>الدولة</th><th>الراتب</th><th>الحالة</th><th>إجراء</th></tr>${S.jobs.map(j=>`<tr><td>${esc(j.title)}</td><td>${esc(j.country)}</td><td>${esc(j.salary)} ${esc(j.currency)}</td><td>${j.status==="closed"?"مغلقة":"متاحة"}</td><td><button class="btn outline" data-edit="${j.id}">تعديل</button> <button class="btn outline" data-remove="${j.id}">حذف</button></td></tr>`).join("")}</table></div>`:empty("لا توجد وظائف.")}function renderCountries(){$("countriesList").innerHTML=S.countries.map(c=>`<span class="country-chip">${esc(c.name)} <button data-country-remove="${c.id}">×</button></span>`).join("")||empty("لا توجد دول.")}function stats(){$("statJobs").textContent=S.jobs.length;$("statApplications").textContent=S.apps.length;$("statPending").textContent=S.apps.filter(x=>x.status==="pending").length;$("statAccepted").textContent=S.apps.filter(x=>x.status==="accepted").length}function recent(){$("recentApplications").innerHTML=S.apps.slice(0,5).map(x=>`<p>${esc(x.applicantName)} — ${esc(x.jobTitle)} — ${badge(x.status)}</p>`).join("")||empty("لا توجد طلبات.")}function recipient(){$("messageRecipient").innerHTML='<option value="">اختر المتقدم</option>'+S.users.filter(u=>u.role!=="admin").map(u=>`<option value="${esc(u.uid)}">${esc(u.name)} (${esc(u.email)})</option>`).join("")}
-async function apply(j){if(S.apps.some(a=>a.jobId===j.id)){toast("سبق أن قدمت لهذه الوظيفة.","error");return}try{await addDoc(collection(db,"applications"),{userId:S.user.uid,applicantName:S.profile.name,email:S.user.email||"",phone:S.profile.phone||"",jobId:j.id,jobTitle:j.title,country:j.country,status:"pending",createdAt:serverTimestamp()});$("jobModal").classList.add("hidden");$("appView").classList.add("hidden");$("submittedView").classList.remove("hidden")}catch(e){console.error(e);toast("تعذر إرسال الطلب. راجع قواعد Firestore.","error")}}
-function decision(a){$("applicationModalContent").innerHTML=`<h2>قرار طلب ${esc(a.applicantName)}</h2><label>الحالة<select id="decisionStatus"><option value="pending">قيد المراجعة</option><option value="accepted">مقبول</option><option value="rejected">مرفوض</option><option value="more_info">مطلوب معلومات إضافية</option></select></label><label>رسالة للمتقدم<textarea id="decisionMessage" rows="4"></textarea></label><button class="btn primary" id="saveDecision">حفظ وإرسال</button>`;$("decisionStatus").value=a.status;$("applicationModal").classList.remove("hidden");$("saveDecision").onclick=async()=>{let status=$("decisionStatus").value,body=$("decisionMessage").value.trim();try{await updateDoc(doc(db,"applications",a.id),{status,updatedAt:serverTimestamp()});if(body)await addDoc(collection(db,"messages"),{userId:a.userId,subject:"تحديث طلب التوظيف",body,type:status,createdAt:serverTimestamp()});$("applicationModal").classList.add("hidden");toast("تم تحديث الطلب وإرسال الرسالة.","success")}catch(e){toast("تعذر تحديث الطلب.","error")}}}
-function fillJob(j){$("editJobId").value=j.id;for(let [id,key] of [["jobTitle","title"],["jobCountry","country"],["jobSalary","salary"],["jobCurrency","currency"],["salaryPeriod","salaryPeriod"],["jobQualification","qualification"],["jobExperience","experience"],["jobDeadline","deadline"],["jobDescription","description"],["jobSkills","skills"],["jobRequirements","requirements"],["jobStatus","status"]])$(id).value=Array.isArray(j[key])?j[key].join(","):j[key]??"";$("jobFormTitle").textContent="تعديل الوظيفة"}
-document.querySelectorAll("[data-auth-tab]").forEach(b=>b.onclick=()=>authView(b.dataset.authTab));
-$("loginForm").onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value)}catch(x){$("loginMessage").textContent="بيانات الدخول غير صحيحة أو تعذر الاتصال."}};
-$("registerForm").onsubmit=async e=>{e.preventDefault();let name=$("registerName").value.trim(),phone=$("registerPhone").value.trim(),email=$("registerEmail").value.trim();try{let c=await createUserWithEmailAndPassword(auth,email,$("registerPassword").value);await updateProfile(c.user,{displayName:name});await setDoc(doc(db,"users",c.user.uid),{uid:c.user.uid,name,phone,email,role:"user",createdAt:serverTimestamp()})}catch(x){$("registerMessage").textContent="تعذر إنشاء الحساب. تحقق من البيانات."}};
-$("forgotPassword").onclick=async()=>{let e=$("loginEmail").value.trim();if(!e)return toast("اكتب البريد الإلكتروني أولاً.","error");try{await sendPasswordResetEmail(auth,e);toast("تم إرسال رابط استعادة كلمة المرور.","success")}catch{toast("تعذر إرسال الرابط.","error")}};
-$("logoutBtn").onclick=async()=>{stop();await signOut(auth)};$("searchJobsBtn").onclick=renderJobs;$("jobSearchInput").oninput=renderJobs;$("jobCountryFilter").onchange=renderJobs;
-$("profileForm").onsubmit=async e=>{e.preventDefault();let name=$("profileEditName").value.trim(),phone=$("profileEditPhone").value.trim();try{await updateDoc(doc(db,"users",S.user.uid),{name,phone});S.profile={...S.profile,name,phone};$("profileName").textContent=name;toast("تم حفظ البيانات.","success")}catch{toast("تعذر حفظ البيانات.","error")}};
-$("jobForm").onsubmit=async e=>{e.preventDefault();let id=$("editJobId").value,d={title:$("jobTitle").value.trim(),country:$("jobCountry").value,salary:Number($("jobSalary").value),currency:$("jobCurrency").value,salaryPeriod:$("salaryPeriod").value,qualification:$("jobQualification").value,experience:Number($("jobExperience").value||0),deadline:$("jobDeadline").value,description:$("jobDescription").value,skills:$("jobSkills").value,requirements:$("jobRequirements").value,status:$("jobStatus").value,updatedAt:serverTimestamp()};try{if(id)await updateDoc(doc(db,"jobs",id),d);else await addDoc(collection(db,"jobs"),{...d,createdAt:serverTimestamp()});$("jobForm").reset();$("editJobId").value="";toast("تم حفظ الوظيفة.","success")}catch{toast("تعذر حفظ الوظيفة.","error")}};
-$("cancelJobEdit").onclick=()=>$("jobForm").reset();
-$("countryForm").onsubmit=async e=>{e.preventDefault();try{await addDoc(collection(db,"countries"),{name:$("countryName").value.trim(),createdAt:serverTimestamp()});$("countryForm").reset();toast("تمت إضافة الدولة.","success")}catch{toast("تعذر إضافة الدولة.","error")}};
-$("adminMessageForm").onsubmit=async e=>{e.preventDefault();try{await addDoc(collection(db,"messages"),{userId:$("messageRecipient").value,subject:$("messageSubject").value,body:$("messageBody").value,type:$("messageType").value,createdAt:serverTimestamp()});$("adminMessageForm").reset();toast("تم إرسال الرسالة داخل المنصة.","success")}catch{toast("تعذر إرسال الرسالة.","error")}};
-$("applicationSearch").oninput=renderAdminApps;$("applicationStatusFilter").onchange=renderAdminApps;$("backAfterSubmit").onclick=()=>{$("submittedView").classList.add("hidden");$("appView").classList.remove("hidden");go("myApplicationsPage")};
-document.addEventListener("click",async e=>{let n=e.target.closest("[data-page]");if(n)go(n.dataset.page);let g=e.target.closest("[data-goto]");if(g)go(g.dataset.goto);let j=e.target.closest("[data-job]");if(j){let x=S.jobs.find(z=>z.id===j.dataset.job);$("jobModalContent").innerHTML=`<h2>${esc(x.title)}</h2><p>${esc(x.description)}</p><p>الدولة: ${esc(x.country)} | الراتب: ${esc(x.salary)} ${esc(x.currency)} ${esc(x.salaryPeriod)}</p><p>المؤهل: ${esc(x.qualification||"غير محدد")} — الخبرة: ${esc(x.experience||0)} سنوات</p><p>الشروط: ${esc(x.requirements||"—")}</p><button id="applyNow" class="btn primary">التقديم للوظيفة</button>`;$("jobModal").classList.remove("hidden");$("applyNow").onclick=()=>apply(x)}let d=e.target.closest("[data-decision]");if(d)decision(S.apps.find(x=>x.id===d.dataset.decision));let ed=e.target.closest("[data-edit]");if(ed)fillJob(S.jobs.find(x=>x.id===ed.dataset.edit));let rm=e.target.closest("[data-remove]");if(rm&&confirm("حذف الوظيفة؟"))await deleteDoc(doc(db,"jobs",rm.dataset.remove));let cr=e.target.closest("[data-country-remove]");if(cr&&confirm("حذف الدولة؟"))await deleteDoc(doc(db,"countries",cr.dataset.countryRemove));let cl=e.target.closest("[data-close-modal]");if(cl)$(cl.dataset.closeModal).classList.add("hidden")});
-onAuthStateChanged(auth,async u=>{stop();if(!u){S.user=null;authView("login");return}try{S.user=u;S.admin=u.uid===ADMIN_UID;S.profile=await profile(u);showApp();start()}catch(e){console.error(e);toast(e.message||"تعذر قراءة ملف المستخدم.","error");await signOut(auth)}});
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
+
+import {
+  getAuth, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signOut,
+  onAuthStateChanged, sendPasswordResetEmail,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
+
+import {
+  getFirestore, doc, getDoc, setDoc,
+  addDoc, collection, query, where,
+  onSnapshot, updateDoc, deleteDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
+
+import { firebaseConfig, ADMIN_UID } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+
+const S = {
+  user:null, profile:null, admin:false,
+  jobs:[], countries:[], apps:[], messages:[],
+  unsub:[]
+};
+
+function toast(message,type="success"){
+  const el=$("toast");
+  el.textContent=message;
+  el.className="toast "+type;
+  setTimeout(()=>el.classList.add("hidden"),3500);
+}
+
+function stop(){
+  S.unsub.forEach(fn=>fn());
+  S.unsub=[];
+}
+
+function esc(value=""){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function showAuth(mode="login"){
+  $("authView").classList.remove("hidden");
+  $("appView").classList.add("hidden");
+  $("loginForm").classList.toggle("hidden",mode!=="login");
+  $("registerForm").classList.toggle("hidden",mode!=="register");
+}
+
+function go(id){
+  const adminPages=[
+    "adminDashboardPage","manageJobsPage",
+    "manageCountriesPage","adminApplicationsPage",
+    "adminMessagesPage"
+  ];
+
+  if(!S.admin && adminPages.includes(id)) id="searchPage";
+  if(S.admin && ["searchPage","myApplicationsPage","userMessagesPage","profilePage"].includes(id)){
+    id="adminDashboardPage";
+  }
+
+  const page=$(id);
+  if(!page)return;
+
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  page.classList.remove("hidden");
+
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===id);
+  });
+
+  const active=document.querySelector(`[data-page="${id}"]`);
+  $("pageTitle").textContent=active?active.textContent:page.querySelector("h2")?.textContent||"لوحة التحكم";
+}
+
+function showApp(){
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+
+  $("userNav").classList.toggle("hidden",S.admin);
+  $("adminNav").classList.toggle("hidden",!S.admin);
+
+  $("sideName").textContent=S.profile?.name||S.user.displayName||"مستخدم";
+  $("sideEmail").textContent=S.user.email||"";
+
+  $("profileDetails").innerHTML=`
+    <div class="data-card">
+      <p>الاسم: ${esc(S.profile?.name)}</p>
+      <p>البريد: ${esc(S.user.email)}</p>
+      <p>الهاتف: ${esc(S.profile?.phone)}</p>
+    </div>`;
+
+  go(S.admin?"adminDashboardPage":"searchPage");
+}
+
+async function loadProfile(user){
+  const ref=doc(db,"users",user.uid);
+  const snap=await getDoc(ref);
+
+  if(!snap.exists()){
+    const data={
+      uid:user.uid,
+      name:user.displayName||"",
+      email:user.email||"",
+      phone:"",
+      role:user.uid===ADMIN_UID?"admin":"user",
+      createdAt:serverTimestamp()
+    };
+    await setDoc(ref,data);
+    return data;
+  }
+
+  const data=snap.data();
+
+  if(user.uid===ADMIN_UID && data.role!=="admin"){
+    await updateDoc(ref,{role:"admin"});
+    data.role="admin";
+  }
+
+  return data;
+}
+
+function listen(ref,callback){
+  const unsub=onSnapshot(ref,callback,error=>{
+    console.error(error);
+    toast("تعذر تحميل البيانات. تحقق من صلاحيات قاعدة البيانات.","error");
+  });
+  S.unsub.push(unsub);
+}
+
+function start(){
+  stop();
+
+  listen(collection(db,"jobs"),snap=>{
+    S.jobs=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderJobs();
+    renderAdminJobs();
+    stats();
+  });
+
+  listen(collection(db,"countries"),snap=>{
+    S.countries=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderCountries();
+  });
+
+  if(S.admin){
+    listen(collection(db,"applications"),snap=>{
+      S.apps=snap.docs.map(d=>({id:d.id,...d.data()}));
+      renderAdminApps();
+      stats();
+    });
+
+    listen(collection(db,"users"),snap=>{
+      renderRecent();
+    });
+  }else{
+    listen(query(collection(db,"applications"),where("userId","==",S.user.uid)),snap=>{
+      S.apps=snap.docs.map(d=>({id:d.id,...d.data()}));
+      renderMyApplications();
+    });
+
+    listen(query(collection(db,"messages"),where("userId","==",S.user.uid)),snap=>{
+      S.messages=snap.docs.map(d=>({id:d.id,...d.data()}));
+      renderUserMessages();
+    });
+  }
+}
+
+function stats(){
+  $("statJobs").textContent=S.jobs.length;
+  $("statApplications").textContent=S.apps.length;
+  $("statPending").textContent=S.apps.filter(a=>a.status==="pending").length;
+  $("statAccepted").textContent=S.apps.filter(a=>a.status==="accepted").length;
+}
+
+function renderJobs(){
+  $("jobsGrid").innerHTML=S.jobs.length?S.jobs.map(j=>`
+    <article class="job-card">
+      <h3>${esc(j.title)}</h3>
+      <p>القسم: ${esc(j.category)}</p>
+      <p>الدولة: ${esc(j.country)}</p>
+      <p>${esc(j.description)}</p>
+      <button data-apply="${j.id}">التقديم للوظيفة</button>
+    </article>`).join(""):"<p>لا توجد وظائف متاحة حالياً.</p>";
+}
+
+function renderMyApplications(){
+  $("myApplications").innerHTML=S.apps.length?S.apps.map(a=>`
+    <div class="data-card">
+      <h3>${esc(a.jobTitle)}</h3>
+      <p>الدولة: ${esc(a.country)}</p>
+      <p>الحالة: ${esc(a.status)}</p>
+    </div>`).join(""):"<p>لم تقم بالتقديم لأي وظيفة بعد.</p>";
+}
+
+function renderUserMessages(){
+  $("userMessages").innerHTML=S.messages.length?S.messages.map(m=>`
+    <div class="data-card">
+      <p>${esc(m.body)}</p>
+    </div>`).join(""):"<p>لا توجد رسائل.</p>";
+}
+
+function renderAdminJobs(){
+  if(!S.admin)return;
+  $("adminJobs").innerHTML=S.jobs.map(j=>`
+    <div class="data-card">
+      <strong>${esc(j.title)}</strong>
+      <p>${esc(j.category)} - ${esc(j.country)}</p>
+      <button data-delete-job="${j.id}">حذف</button>
+    </div>`).join("");
+}
+
+function renderCountries(){
+  $("adminCountries").innerHTML=S.countries.map(c=>`
+    <div class="data-card">
+      ${esc(c.name)}
+      <button data-delete-country="${c.id}">حذف</button>
+    </div>`).join("");
+}
+
+function renderAdminApps(){
+  if(!S.admin)return;
+  $("adminApplications").innerHTML=S.apps.map(a=>`
+    <div class="data-card">
+      <h3>${esc(a.applicantName)}</h3>
+      <p>${esc(a.email)}</p>
+      <p>الوظيفة: ${esc(a.jobTitle)}</p>
+      <p>الدولة: ${esc(a.country)}</p>
+      <p>الحالة: ${esc(a.status)}</p>
+      <button data-status="${a.id}" data-value="accepted">قبول</button>
+      <button data-status="${a.id}" data-value="rejected">رفض</button>
+      <button data-status="${a.id}" data-value="pending">قيد المراجعة</button>
+    </div>`).join("")||"<p>لا توجد طلبات حتى الآن.</p>";
+}
+
+function renderRecent(){
+  $("recentApplications").innerHTML=S.apps.slice(0,5).map(a=>`
+    <div class="data-card">${esc(a.applicantName)} - ${esc(a.jobTitle)}</div>
+  `).join("")||"<p>لا توجد طلبات حديثة.</p>";
+}
+
+$("showRegister").onclick=()=>showAuth("register");
+$("showLogin").onclick=()=>showAuth("login");
+
+$("loginBtn").onclick=async()=>{
+  try{
+    await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);
+  }catch(e){toast("تعذر تسجيل الدخول: "+e.message,"error");}
+};
+
+$("registerBtn").onclick=async()=>{
+  const name=$("regName").value.trim();
+  const email=$("regEmail").value.trim();
+  const phone=$("regPhone").value.trim();
+  const password=$("regPassword").value;
+
+  if(!name||!email||!password){toast("أكمل البيانات المطلوبة","error");return;}
+
+  try{
+    const result=await createUserWithEmailAndPassword(auth,email,password);
+    await updateProfile(result.user,{displayName:name});
+    await setDoc(doc(db,"users",result.user.uid),{
+      uid:result.user.uid,name,email,phone,role:"user",
+      createdAt:serverTimestamp()
+    });
+    toast("تم إنشاء الحساب بنجاح");
+  }catch(e){toast("تعذر إنشاء الحساب: "+e.message,"error");}
+};
+
+$("forgotBtn").onclick=async()=>{
+  const email=$("loginEmail").value.trim();
+  if(!email){toast("اكتب البريد الإلكتروني أولاً","error");return;}
+  try{
+    await sendPasswordResetEmail(auth,email);
+    toast("تم إرسال رابط استعادة كلمة المرور");
+  }catch(e){toast("تعذر إرسال الرابط: "+e.message,"error");}
+};
+
+$("logoutBtn").onclick=()=>signOut(auth);
+
+document.querySelectorAll("[data-page]").forEach(b=>{
+  b.addEventListener("click",()=>go(b.dataset.page));
+});
+
+$("addJobBtn").onclick=async()=>{
+  if(!S.admin)return;
+  const title=$("jobTitle").value.trim();
+  const category=$("jobCategory").value.trim();
+  const country=$("jobCountry").value.trim();
+  const description=$("jobDescription").value.trim();
+
+  if(!title){toast("أدخل اسم الوظيفة","error");return;}
+
+  try{
+    await addDoc(collection(db,"jobs"),{
+      title,category,country,description,
+      createdAt:serverTimestamp()
+    });
+    $("jobTitle").value="";
+    $("jobCategory").value="";
+    $("jobCountry").value="";
+    $("jobDescription").value="";
+    toast("تمت إضافة الوظيفة");
+  }catch(e){toast("تعذرت إضافة الوظيفة: "+e.message,"error");}
+};
+
+$("addCountryBtn").onclick=async()=>{
+  if(!S.admin)return;
+  const name=$("countryName").value.trim();
+  if(!name)return toast("أدخل اسم الدولة","error");
+  try{
+    await addDoc(collection(db,"countries"),{name,createdAt:serverTimestamp()});
+    $("countryName").value="";
+    toast("تمت إضافة الدولة");
+  }catch(e){toast("تعذرت إضافة الدولة: "+e.message,"error");}
+};
+
+$("sendMessageBtn").onclick=async()=>{
+  if(!S.admin)return;
+  const userId=$("messageUserId").value.trim();
+  const body=$("messageBody").value.trim();
+  if(!userId||!body)return toast("أدخل UID والرسالة","error");
+  try{
+    await addDoc(collection(db,"messages"),{
+      userId,body,createdAt:serverTimestamp()
+    });
+    $("messageBody").value="";
+    toast("تم إرسال الرسالة");
+  }catch(e){toast("تعذر إرسال الرسالة: "+e.message,"error");}
+};
+
+document.addEventListener("click",async e=>{
+  const apply=e.target.closest("[data-apply]");
+  const delJob=e.target.closest("[data-delete-job]");
+  const delCountry=e.target.closest("[data-delete-country]");
+  const status=e.target.closest("[data-status]");
+
+  try{
+    if(apply){
+      const job=S.jobs.find(j=>j.id===apply.dataset.apply);
+      if(!job)return;
+      const existing=S.apps.some(a=>a.jobId===job.id);
+      if(existing)return toast("سبق لك التقديم لهذه الوظيفة","error");
+
+      if(!S.profile?.name||!S.user?.email){
+        return toast("أكمل بيانات حسابك أولاً","error");
+      }
+
+      await addDoc(collection(db,"applications"),{
+        userId:S.user.uid,
+        applicantName:S.profile.name,
+        email:S.user.email,
+        phone:S.profile.phone||"",
+        jobId:job.id,
+        jobTitle:job.title||"",
+        country:job.country||"",
+        status:"pending",
+        createdAt:serverTimestamp()
+      });
+      toast("تم إرسال طلب التوظيف");
+    }
+
+    if(delJob&&S.admin){
+      await deleteDoc(doc(db,"jobs",delJob.dataset.deleteJob));
+      toast("تم حذف الوظيفة");
+    }
+
+    if(delCountry&&S.admin){
+      await deleteDoc(doc(db,"countries",delCountry.dataset.deleteCountry));
+      toast("تم حذف الدولة");
+    }
+
+    if(status&&S.admin){
+      await updateDoc(doc(db,"applications",status.dataset.status),{
+        status:status.dataset.value,
+        updatedAt:serverTimestamp()
+      });
+      toast("تم تحديث حالة الطلب");
+    }
+  }catch(err){
+    console.error(err);
+    toast("حدث خطأ أثناء تنفيذ العملية: "+err.message,"error");
+  }
+});
+
+onAuthStateChanged(auth,async user=>{
+  stop();
+  S.user=user;
+  S.profile=null;
+  S.admin=false;
+  S.jobs=[];
+  S.apps=[];
+  S.messages=[];
+
+  if(!user){
+    showAuth("login");
+    return;
+  }
+
+  try{
+    S.admin=user.uid===ADMIN_UID;
+
+    console.log("USER UID:",user.uid);
+    console.log("ADMIN UID:",ADMIN_UID);
+    console.log("IS ADMIN:",S.admin);
+
+    S.profile=await loadProfile(user);
+    showApp();
+    start();
+  }catch(e){
+    console.error(e);
+    toast("تعذر تحميل الحساب. تحقق من إعدادات Firebase والصلاحيات.","error");
+    await signOut(auth);
+  }
+});
