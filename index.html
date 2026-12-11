@@ -3,15 +3,17 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#2457d6">
   <title>منصة طلاب جامعة كردفان</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4.0.0">
 </head>
 <body>
 
+<!-- تسجيل الدخول -->
 <div id="authView" class="auth-shell">
   <div class="auth-card">
+    <div class="logo">KU</div>
     <h1>منصة طلاب جامعة كردفان</h1>
     <p>بوابة التوظيف والتقديم الإلكتروني</p>
 
@@ -19,128 +21,299 @@
       <h2>تسجيل الدخول</h2>
       <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
       <input id="loginPassword" type="password" placeholder="كلمة المرور">
-      <button id="loginBtn">دخول</button>
-      <button id="showRegister" class="secondary">إنشاء حساب جديد</button>
-      <button id="forgotBtn" class="text-btn">نسيت كلمة المرور؟</button>
+      <button id="loginBtn" class="primary-btn">تسجيل الدخول</button>
+      <button id="showRegister" class="secondary-btn">إنشاء حساب جديد</button>
+      <button id="forgotBtn" class="link-btn">نسيت كلمة المرور؟</button>
     </div>
 
     <div id="registerForm" class="hidden">
-      <h2>إنشاء حساب</h2>
+      <h2>إنشاء حساب جديد</h2>
       <input id="regName" placeholder="الاسم الكامل">
       <input id="regEmail" type="email" placeholder="البريد الإلكتروني">
       <input id="regPhone" placeholder="رقم الهاتف">
       <input id="regPassword" type="password" placeholder="كلمة المرور">
-      <button id="registerBtn">إنشاء الحساب</button>
-      <button id="showLogin" class="secondary">لدي حساب بالفعل</button>
+      <button id="registerBtn" class="primary-btn">إنشاء الحساب</button>
+      <button id="showLogin" class="secondary-btn">العودة لتسجيل الدخول</button>
     </div>
   </div>
 </div>
 
+<!-- التطبيق -->
 <div id="appView" class="app hidden">
-  <aside class="sidebar">
-    <div class="brand">منصة الوظائف</div>
-    <div class="user-info">
-      <strong id="sideName">المستخدم</strong>
-      <small id="sideEmail"></small>
+
+  <!-- القائمة الجانبية -->
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">KU</div>
+      <div>
+        <strong>منصة التوظيف</strong>
+        <small>جامعة كردفان</small>
+      </div>
     </div>
 
+    <div class="user-info">
+      <div class="avatar">👤</div>
+      <div class="user-info-text">
+        <strong id="sideName">المستخدم</strong>
+        <small id="sideEmail"></small>
+        <span id="accountRole">مستخدم</span>
+      </div>
+    </div>
+
+    <div class="nav-title">القائمة الرئيسية</div>
+
     <nav id="userNav">
-      <button data-page="searchPage">الوظائف المتاحة</button>
-      <button data-page="myApplicationsPage">طلباتي</button>
-      <button data-page="userMessagesPage">رسائلي</button>
-      <button data-page="profilePage">الملف الشخصي</button>
+      <button class="nav-link active" data-page="searchPage">
+        <span>🔎</span> البحث عن الوظائف
+      </button>
+      <button class="nav-link" data-page="myApplicationsPage">
+        <span>📋</span> طلباتي
+      </button>
+      <button class="nav-link" data-page="userMessagesPage">
+        <span>✉️</span> رسائلي
+      </button>
+      <button class="nav-link" data-page="profilePage">
+        <span>👤</span> الملف الشخصي
+      </button>
     </nav>
 
     <nav id="adminNav" class="hidden">
-      <button data-page="adminDashboardPage">لوحة المدير</button>
-      <button data-page="manageJobsPage">إدارة الوظائف</button>
-      <button data-page="manageCountriesPage">إدارة الدول</button>
-      <button data-page="adminApplicationsPage">طلبات التوظيف</button>
-      <button data-page="adminMessagesPage">إرسال الرسائل</button>
+      <div class="nav-title">إدارة المنصة</div>
+      <button class="nav-link" data-page="adminDashboardPage">
+        <span>📊</span> لوحة التحكم
+      </button>
+      <button class="nav-link" data-page="manageJobsPage">
+        <span>💼</span> إدارة الوظائف
+      </button>
+      <button class="nav-link" data-page="manageCountriesPage">
+        <span>🌍</span> إدارة الدول
+      </button>
+      <button class="nav-link" data-page="adminApplicationsPage">
+        <span>📑</span> طلبات التوظيف
+      </button>
+      <button class="nav-link" data-page="adminMessagesPage">
+        <span>✉️</span> إرسال الرسائل
+      </button>
     </nav>
 
-    <button id="logoutBtn" class="logout">تسجيل الخروج</button>
+    <div class="sidebar-footer">
+      <button id="logoutBtn" class="logout-btn">↪ تسجيل الخروج</button>
+    </div>
   </aside>
 
+  <!-- المحتوى -->
   <main class="main">
+
     <header class="topbar">
-      <h2 id="pageTitle">الوظائف المتاحة</h2>
+      <div>
+        <h2 id="pageTitle">البحث عن الوظائف</h2>
+        <p>مرحباً بك في منصة التوظيف</p>
+      </div>
+      <div class="topbar-icon">KU</div>
     </header>
 
+    <!-- البحث عن الوظائف -->
     <section id="searchPage" class="page">
       <div class="welcome-card">
-        <h2>مرحباً بك في منصة التوظيف</h2>
-        <p>استعرض الوظائف المتاحة وقدّم طلبك إلكترونياً.</p>
+        <h2>اكتشف فرصتك الوظيفية</h2>
+        <p>ابحث عن الوظائف المتاحة واختر الدولة والقسم المناسب لك.</p>
       </div>
+
+      <div class="search-panel">
+        <div>
+          <label for="searchInput">اسم الوظيفة</label>
+          <input id="searchInput" type="search" placeholder="اكتب اسم الوظيفة...">
+        </div>
+
+        <div>
+          <label for="countryFilter">الدولة</label>
+          <select id="countryFilter">
+            <option value="">جميع الدول</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="categoryFilter">القسم الوظيفي</label>
+          <select id="categoryFilter">
+            <option value="">جميع الأقسام</option>
+            <option>الإدارة والأعمال</option>
+            <option>تقنية المعلومات</option>
+            <option>الهندسة</option>
+            <option>التعليم والتدريب</option>
+            <option>الصحة والطب</option>
+            <option>المبيعات والتسويق</option>
+            <option>المالية والمحاسبة</option>
+            <option>الإعلام والتصميم</option>
+            <option>الخدمات والعمليات</option>
+          </select>
+        </div>
+
+        <button id="searchBtn" class="primary-btn">بحث</button>
+        <button id="resetSearch" class="secondary-btn">إعادة ضبط</button>
+      </div>
+
+      <div class="section-heading">
+        <h3>الوظائف المتاحة</h3>
+        <span id="jobsCount">0 وظيفة</span>
+      </div>
+
       <div id="jobsGrid" class="jobs-grid"></div>
     </section>
 
+    <!-- طلباتي -->
     <section id="myApplicationsPage" class="page hidden">
-      <h2>طلباتي</h2>
+      <div class="section-heading">
+        <h3>طلبات التوظيف الخاصة بي</h3>
+      </div>
       <div id="myApplications"></div>
     </section>
 
+    <!-- رسائل المستخدم -->
     <section id="userMessagesPage" class="page hidden">
-      <h2>رسائلي</h2>
+      <h3>الرسائل الواردة</h3>
       <div id="userMessages"></div>
     </section>
 
+    <!-- الملف الشخصي -->
     <section id="profilePage" class="page hidden">
-      <h2>الملف الشخصي</h2>
+      <h3>الملف الشخصي</h3>
       <div id="profileDetails"></div>
     </section>
 
+    <!-- لوحة المدير -->
     <section id="adminDashboardPage" class="page hidden">
-      <h2>لوحة تحكم المدير</h2>
-      <div class="stats-grid">
-        <div class="stat-card"><span>الوظائف</span><strong id="statJobs">0</strong></div>
-        <div class="stat-card"><span>الطلبات</span><strong id="statApplications">0</strong></div>
-        <div class="stat-card"><span>قيد المراجعة</span><strong id="statPending">0</strong></div>
-        <div class="stat-card"><span>المقبولة</span><strong id="statAccepted">0</strong></div>
+      <div class="welcome-card">
+        <h2>لوحة تحكم المدير</h2>
+        <p>إدارة الوظائف وطلبات التوظيف ومتابعة المستخدمين.</p>
       </div>
-      <h3>أحدث الطلبات</h3>
-      <div id="recentApplications"></div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>إجمالي الوظائف</span>
+          <strong id="statJobs">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>إجمالي الطلبات</span>
+          <strong id="statApplications">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>قيد المراجعة</span>
+          <strong id="statPending">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>الطلبات المقبولة</span>
+          <strong id="statAccepted">0</strong>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>أحدث طلبات التوظيف</h3>
+        <div id="recentApplications"></div>
+      </div>
     </section>
 
+    <!-- إدارة الوظائف -->
     <section id="manageJobsPage" class="page hidden">
-      <h2>إدارة الوظائف</h2>
       <div class="panel">
-        <input id="jobTitle" placeholder="اسم الوظيفة">
-        <input id="jobCategory" placeholder="القسم">
-        <input id="jobCountry" placeholder="الدولة">
-        <textarea id="jobDescription" placeholder="وصف الوظيفة"></textarea>
-        <button id="addJobBtn">إضافة وظيفة</button>
+        <h3>إضافة وظيفة جديدة</h3>
+
+        <label>اسم الوظيفة</label>
+        <input id="jobTitle" placeholder="مثال: مطور مواقع">
+
+        <label>القسم الوظيفي</label>
+        <select id="jobCategory">
+          <option value="">اختر القسم</option>
+          <option>الإدارة والأعمال</option>
+          <option>تقنية المعلومات</option>
+          <option>الهندسة</option>
+          <option>التعليم والتدريب</option>
+          <option>الصحة والطب</option>
+          <option>المبيعات والتسويق</option>
+          <option>المالية والمحاسبة</option>
+          <option>الإعلام والتصميم</option>
+          <option>الخدمات والعمليات</option>
+        </select>
+
+        <label>الدولة</label>
+        <select id="jobCountry">
+          <option value="">اختر الدولة</option>
+        </select>
+
+        <label>وصف الوظيفة</label>
+        <textarea id="jobDescription" placeholder="اكتب تفاصيل الوظيفة"></textarea>
+
+        <button id="addJobBtn" class="primary-btn">إضافة الوظيفة</button>
       </div>
+
+      <h3>الوظائف الحالية</h3>
       <div id="adminJobs"></div>
     </section>
 
+    <!-- إدارة الدول -->
     <section id="manageCountriesPage" class="page hidden">
-      <h2>إدارة الدول</h2>
       <div class="panel">
+        <h3>إضافة دولة</h3>
         <input id="countryName" placeholder="اسم الدولة">
-        <button id="addCountryBtn">إضافة دولة</button>
+        <button id="addCountryBtn" class="primary-btn">إضافة الدولة</button>
       </div>
+
+      <h3>الدول المضافة</h3>
       <div id="adminCountries"></div>
     </section>
 
+    <!-- طلبات المدير -->
     <section id="adminApplicationsPage" class="page hidden">
-      <h2>طلبات التوظيف</h2>
+      <div class="panel">
+        <input id="adminSearch" placeholder="ابحث باسم المتقدم أو الوظيفة أو البريد">
+      </div>
       <div id="adminApplications"></div>
     </section>
 
+    <!-- رسائل المدير -->
     <section id="adminMessagesPage" class="page hidden">
-      <h2>إرسال رسالة لمستخدم</h2>
       <div class="panel">
-        <input id="messageUserId" placeholder="UID المستخدم">
-        <textarea id="messageBody" placeholder="نص الرسالة"></textarea>
-        <button id="sendMessageBtn">إرسال الرسالة</button>
+        <h3>إرسال رسالة إلى مستخدم</h3>
+        <label>UID المستخدم</label>
+        <input id="messageUserId" placeholder="أدخل UID المستخدم">
+
+        <label>نص الرسالة</label>
+        <textarea id="messageBody" placeholder="اكتب الرسالة هنا"></textarea>
+
+        <button id="sendMessageBtn" class="primary-btn">إرسال الرسالة</button>
       </div>
     </section>
+
   </main>
+</div>
+
+<!-- نموذج التقديم -->
+<div id="applyModal" class="modal hidden">
+  <div class="modal-card">
+    <button id="closeApplyModal" class="modal-close">×</button>
+    <h2>التقديم على الوظيفة</h2>
+    <p id="applyJobName"></p>
+
+    <label>المؤهل الأكاديمي</label>
+    <input id="qualification" placeholder="مثال: بكالوريوس">
+
+    <label>التخصص</label>
+    <input id="specialty" placeholder="التخصص الأكاديمي">
+
+    <label>سنوات الخبرة</label>
+    <input id="experience" type="number" min="0" value="0">
+
+    <label>المهارات</label>
+    <textarea id="skills" placeholder="اكتب مهاراتك"></textarea>
+
+    <label>الرسالة التعريفية</label>
+    <textarea id="coverLetter" placeholder="اكتب نبذة عن نفسك"></textarea>
+
+    <button id="submitApplication" class="primary-btn">إرسال طلب التوظيف</button>
+  </div>
 </div>
 
 <div id="toast" class="toast hidden"></div>
 
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=4.0.0"></script>
 </body>
 </html>
